@@ -131,12 +131,12 @@ function M.new(slot,renderer,arms,plans,options)
         end
         if now()<state.at then return end
         if state.phase=="input" then
-            local key=arms.ORDER[state.inputIndex]
+            local key=state.inputOrder[state.inputIndex]
             log("Input trial ended: "..key..", charge="..tostring(state.inputCharge==true)
               ..", fire="..tostring(next(state.inputFired)~=nil))
             game.RemoveTrait(state.hero,arms.id(key))
             state.inputIndex=state.inputIndex+1
-            local nextKey=arms.ORDER[state.inputIndex]
+            local nextKey=state.inputOrder[state.inputIndex]
             if nextKey then beginInput(nextKey) else restore() end
             return
         end
@@ -144,7 +144,8 @@ function M.new(slot,renderer,arms,plans,options)
         if not key then
             if options.inputProbe==true and not state.inputStarted then
                 state.inputStarted=true;state.inputIndex=1
-                beginInput(arms.ORDER[1])
+                state.inputOrder=arms.ARMS[options.inputKey] and {options.inputKey} or arms.ORDER
+                beginInput(state.inputOrder[1])
             else restore() end
             return
         end

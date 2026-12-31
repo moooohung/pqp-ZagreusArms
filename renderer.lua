@@ -38,6 +38,15 @@ local function anim(name,phase,duration)
     s.nextAnim=phase=="fire" or phase=="recover"
     if s.nextAnim then s.nextAnim=assets.follow[name] end
 end
+local function setFistCharge(hero,slot,value)
+    if type(game.ApplyWeaponPropertyChange)=="function" then
+        -- Match the engine's charge-time update path, including an in-flight
+        -- charge's remaining time and its native cancellation rules.
+        return call(game.ApplyWeaponPropertyChange,hero,slot,
+          {WeaponProperty="ChargeTime",ChangeValue=value,ChangeType="Absolute",ExcludeLinked=true},false,false)
+    end
+    return call(game.SetWeaponProperty,{DestinationId=hero.ObjectId,WeaponName=slot,Property="ChargeTime",Value=value})
+end
 local function restoreFist(state)
     if not state or not state.heroId then return end
     if state.fistFinalLock then
@@ -46,7 +55,7 @@ local function restoreFist(state)
         state.fistFinalLock=nil
     end
     for _,v in ipairs(state.fistEdits or {}) do
-        call(game.SetWeaponProperty,{DestinationId=state.heroId,WeaponName=v.slot,Property=v.property,Value=v.value})
+        setFistCharge(state.hero,v.slot,v.value)
     end
     state.fistEdits={};state.fistPending=nil;state.fistResetAt=nil
 end
@@ -63,13 +72,12 @@ local function fistTick()
         -- the source charge duration instead of the slower opening punch.
         local source=plans.byKey.Fist.punches[4].source
         s.fistEdits=s.fistEdits or {}
-        for _,property in ipairs({"ChargeTime","ControlWindow","LockTriggerForCharge"}) do
+        for _,property in ipairs({"ChargeTime"}) do
             local value=source[property]
             if type(value)=="number" or type(value)=="boolean" then
                 local ok,old=call(game.GetWeaponDataValue,{Id=s.heroId,WeaponName="WeaponSuit",Property=property})
                 if ok and old~=nil and old~=value then
-                    local changed=call(game.SetWeaponProperty,{DestinationId=s.heroId,WeaponName="WeaponSuit",
-                      Property=property,Value=value})
+                    local changed=setFistCharge(s.hero,"WeaponSuit",value)
                     if changed then s.fistEdits[#s.fistEdits+1]={slot="WeaponSuit",property=property,value=old} end
                 end
             end

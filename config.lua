@@ -8,4 +8,5 @@ return {
     debugLog = false,
     combatProbe = false,
     inputProbe = false,
+    inputKey = "",
 }
