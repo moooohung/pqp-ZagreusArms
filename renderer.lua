@@ -57,13 +57,14 @@ local function restoreFist(state)
     for _,v in ipairs(state.fistEdits or {}) do
         setFistCharge(state.hero,v.slot,v.value)
     end
-    state.fistEdits={};state.fistPending=nil;state.fistResetAt=nil
+    state.fistEdits=nil;state.fistPending=nil;state.fistResetAt=nil
 end
 local function fistTick()
     if s.arm~="Fist" or not s.heroId then return end
     local t=time()
     if (s.fistResetAt and t>=s.fistResetAt) or
-      (s.combat.punchAt and t-s.combat.punchAt>0.8 and s.combat.lastPhase~="charge") then
+      ((s.fistEdits or s.fistFinalLock) and s.combat.punchAt and
+        t-s.combat.punchAt>0.8 and s.combat.lastPhase~="charge") then
         restoreFist(s)
     end
     local n=s.fistPending;s.fistPending=nil

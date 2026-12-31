@@ -168,6 +168,12 @@ for i,slot in ipairs({"WeaponSuit","WeaponSuit2","WeaponSuitDouble","WeaponSuit"
 end
 clock=clock+0.06;renderer.tick()
 assert(native["WeaponSuit:ChargeTime"]==0.16 and not finalLock,"fist sequence restored")
+for _,slot in ipairs({"WeaponSuit","WeaponSuit2","WeaponSuitDouble"}) do
+    clock=clock+0.16;events.fire({OwnerTable=hero,name=slot});renderer.tick()
+end
+assert(native["WeaponSuit:ChargeTime"]==0.08,"interrupted chain prepared")
+clock=clock+1;renderer.tick()
+assert(native["WeaponSuit:ChargeTime"]==0.16,"interrupted chain restored")
 game.LoadMap()
 traits={ZagreusSpearAspect=true}
 renderer.tick()
