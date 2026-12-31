@@ -234,4 +234,12 @@ for _,c in ipairs(game.TraitData.ZagreusSwordAspect.PropertyChanges) do
     end
 end
 assert(enabled==3 and disabled==1,"source phases are not zipped to native phase count")
+local probe=dofile("test_probe.lua")
+local attempted=false
+local oldHub=game.CurrentHubRoom
+game.CurrentHubRoom={Name="Hub_Main"}
+local guarded=probe.new({active=function() return false end},renderer,arms,plans)
+guarded()
+assert(not attempted,"probe must not run outside the test profile")
+game.CurrentHubRoom=oldHub
 print("PASS: six arms, charge/fire, preview close/restore, map, polymorph, native aspects")

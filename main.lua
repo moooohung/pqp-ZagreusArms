@@ -43,6 +43,11 @@ mods.on_all_mods_loaded(function()
         testSlot.install(config,mod)
         aspects.register(arms,assets,plans)
         renderer.install(arms,assets,voice,mod,plans,combat,adapter)
+        local probe
+        if config.combatProbe==true then
+            probe=import "test_probe.lua"
+            probe=probe.new(testSlot,renderer,arms,plans)
+        end
         -- The ImGui draw callback stops when the game window is unfocused.
         -- Run after the game's simulation update instead, as ZagCoop does.
         local updateSeen=false
@@ -52,7 +57,10 @@ mods.on_all_mods_loaded(function()
         local function tick()
             local now=game.GetTime and game.GetTime({}) or os.clock()
             if now<retryAt then return end
-            local good,why=pcall(renderer.tick)
+            local good,why=pcall(function()
+                renderer.tick()
+                if probe then probe() end
+            end)
             if not good then
                 failures=failures+1
                 if failures>=3 then retryAt=now+2;failures=0 end

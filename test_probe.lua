@@ -1,0 +1,117 @@
+-- Opt-in in-game diagnostics. Never runs outside the designated test profile
+-- and the two Crossroads rooms. Direct fire checks do not test input charging.
+local M={}
+function M.new(slot,renderer,arms,plans)
+    local state={phase="waiting",index=1,events={},results={}}
+    local function log(text) rom.log.info("[pqp-ZagreusArms probe] "..text) end
+    local function now() return game.GetTime({}) end
+    local function allowed()
+        local run=game.CurrentRun
+        local hub=game.CurrentHubRoom
+        return slot.active() and run and run.Hero and not run.Hero.IsDead and not run.Hero.PolymorphType
+          and hub and (hub.Name=="Hub_Main" or hub.Name=="Hub_PreRun")
+    end
+    local function restore()
+        if not allowed() or game.CurrentRun~=state.run or game.CurrentRun.Hero~=state.hero then
+            log("Stopped: test profile or room changed; no restoration attempted")
+            state.phase="done";return
+        end
+        local hero=state.hero
+        for _,name in ipairs(state.added) do game.RemoveTrait(hero,name) end
+        game.EquipPlayerWeapon(game.WeaponData[state.originalWeapon],{SkipPresentation=true,LoadPackages=true})
+        for _,t in ipairs(state.originalTraits) do
+            game.AddTraitToHero({TraitData=t,PreProcessedForDisplay=true,SkipNewTraitHighlight=true,SkipUIUpdate=true})
+        end
+        state.phase="done"
+        log("Finished; direct fire results: "..table.concat(state.results,", "))
+    end
+    game.OnWeaponFired({function(args)
+        if state.phase=="firing" and args and type(args.name)=="string" and args.OwnerTable==state.hero then
+            state.events[args.name]=(state.events[args.name] or 0)+1
+        end
+    end})
+    local function tick()
+        if state.phase=="done" then return end
+        if not allowed() then
+            if state.phase~="waiting" then
+                log("Stopped: test profile or room changed");state.phase="done"
+            end
+            return
+        end
+        if state.phase=="waiting" then
+            local run=game.CurrentRun
+            local hero=run.Hero
+            local weapon=game.GetEquippedWeapon()
+            if not weapon or not game.WeaponData[weapon] or not game.TraitSetData
+              or not game.TraitSetData.Aspects then return end
+            local valid=false
+            for _,key in ipairs(arms.ORDER) do if arms.ARMS[key].weapon==weapon then valid=true end end
+            if not valid then return end
+            state.run=run;state.hero=hero;state.originalWeapon=weapon
+            state.originalTraits={};state.added={}
+            for _,t in ipairs(hero.Traits or {}) do
+                if game.TraitSetData.Aspects[t.Name] then
+                    state.originalTraits[#state.originalTraits+1]=game.DeepCopyTable(t)
+                end
+            end
+            for _,t in ipairs(state.originalTraits) do game.RemoveTrait(hero,t.Name) end
+            state.phase="equip";state.at=now();log("Started in test profile")
+        end
+        if game.CurrentRun~=state.run or game.CurrentRun.Hero~=state.hero then
+            state.phase="done";log("Stopped: run changed");return
+        end
+        if now()<state.at then return end
+        local key=arms.ORDER[state.index]
+        if not key then restore();return end
+        local arm=arms.ARMS[key]
+        if state.phase=="equip" then
+            local id=arms.id(key)
+            game.EquipPlayerWeapon(game.WeaponData[arm.weapon],{SkipPresentation=true,LoadPackages=true})
+            local trait=game.AddTraitToHero({TraitName=id,Rarity="Common",SkipNewTraitHighlight=true,
+                SkipUIUpdate=true,SkipQuestStatusCheck=true})
+            assert(trait or game.HeroHasTrait(id),"Could not equip "..key)
+            state.added[#state.added+1]=id
+            state.events={};state.phase="check";state.at=now()+1.5
+        elseif state.phase=="check" then
+            local visual=renderer.state()
+            local p=plans.byKey[key].bySlot[arm.weapon]
+            local actual=game.GetWeaponDataValue({Id=state.hero.ObjectId,WeaponName=arm.weapon,Property="Projectile"})
+            local ok=visual.id~=nil and visual.arm==key and actual==p.carrier
+            log(key.." equipped="..tostring(visual.arm==key).." projectile="..tostring(actual==p.carrier))
+            state.results[#state.results+1]=key..":"..(ok and "equipped" or "mismatch")
+            state.phase="firing";state.events={}
+            game.FireWeaponFromUnit({Weapon=arm.weapon,Id=state.hero.ObjectId,Angle=0,AutoEquip=true})
+            state.at=now()+1.2;state.stage="main"
+        elseif state.phase=="firing" then
+            if state.stage=="main" then
+                log(key.." main callbacks="..tostring(state.events[arm.weapon] or 0))
+                local special
+                for _,p in ipairs(plans.byKey[key].slots) do if p.role=="special" then special=p.slot;break end end
+                if special then
+                    state.events={};state.stage="special";state.special=special
+                    game.FireWeaponFromUnit({Weapon=special,Id=state.hero.ObjectId,Angle=0,AutoEquip=true})
+                    state.at=now()+1.2
+                else state.phase="next";state.at=now() end
+            else
+                log(key.." special callbacks="..tostring(state.events[state.special] or 0))
+                state.phase="next";state.at=now()
+            end
+        elseif state.phase=="next" then
+            local id=arms.id(key)
+            game.RemoveTrait(state.hero,id)
+            state.index=state.index+1;state.phase="equip";state.at=now()+0.5
+        end
+    end
+    return function()
+        local ok,why=pcall(tick)
+        if not ok then
+            log("Error: "..tostring(why))
+            if state.phase~="waiting" and state.phase~="done" then
+                local restored,err=pcall(restore)
+                if not restored then log("Restore failed: "..tostring(err)) end
+            end
+            state.phase="done"
+        end
+    end
+end
+return M

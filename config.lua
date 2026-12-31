@@ -6,4 +6,5 @@ return {
     voiceEnabled = true,
     testProfileSilver = 0,
     debugLog = false,
+    combatProbe = false,
 }
