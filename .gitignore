@@ -11,3 +11,11 @@ probe-result.txt
 .env
 .env.*
 local-config.*
+target/
+.venv/
+__pycache__/
+*.gpk
+*.gr2
+*.sdb
+*.npy
+*.pt

@@ -1,0 +1,28 @@
+{ Animations = [
+	{
+		Name = "ZA_Test_Base"
+		GrannyModel = "ZagreusPast_Mesh"
+		GrannyAnimation = "null"
+		GrannyAnimationSpeed = 1.0
+		Loop = true
+		Enable3DShadow = true
+	}
+	{
+		Name = "ZA_Test_Wave"
+		InheritFrom = "ZA_Test_Base"
+		GrannyAnimation = "ZA_Test_Wave"
+	}
+	{
+		Name = "ZA_Test_H1"
+		GrannyModel = "Zagreus_Mesh"
+		GrannyAnimation = "Zagreus_Run_00"
+		GrannyAnimationSpeed = 1.0
+		Loop = true
+		Enable3DShadow = true
+	}
+	{
+		Name = "ZA_Test_SpearIdle"
+		InheritFrom = "ZA_Test_Base"
+		GrannyAnimation = "Zagreus_Spear_Idle_C_01"
+	}
+]}
