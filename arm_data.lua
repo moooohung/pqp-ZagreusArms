@@ -62,11 +62,14 @@ function M.id(key) return "Zagreus"..key.."Aspect" end
 -- Source weapon values shared by the native property changes and the per-hero
 -- Lua view. Do not copy source animation names into native animation slots.
 function M.sourceProperties(source)
-    local p={NumProjectiles=1,ProjectileAngleOffset=0,ProjectileAngleStartOffset=0,
+    local p={Type=source.Type or "GUN",NumProjectiles=1,ProjectileAngleOffset=0,ProjectileAngleStartOffset=0,
       ProjectileInterval=0,ProjectileIntervalStart=0}
     local fields={"NumProjectiles","ProjectileAngleOffset","ProjectileAngleStartOffset",
       "ProjectileInterval","ProjectileIntervalStart","ProjectileSpacing","FullyAutomatic",
       "ChargeTime","FireOnRelease","MinChargeToFire","MinChargeTime","Cooldown",
+      "ClipSize","ReloadTime","ForceReleaseOnFire","ForceReleaseOnSwap","ClearFireRequestOnSwap",
+      "LockTriggerForMinCharge","LockTriggerTransferFromOnSwap","SetCompleteAngleOnFire",
+      "SetCompleteAngleOnCharge","SetTargetAngleOnRequest","ManualAiming","WeaponRange",
       "ChargeDamageMultiplier","ChargeRangeMultiplier","ChargeSpeedMultiplier","ChargeVelocityMultiplier",
       "LockTriggerForCharge","CancelChargeOnRelease","ChargeCancelMovement","ControlWindow",
       "ForceReleaseOnSwap","AutoLock","AutoLockRange","AutoLockArcDistance","BarrelLength",
@@ -76,6 +79,7 @@ function M.sourceProperties(source)
         local v=source[k]
         if type(v)=="number" or type(v)=="boolean" then p[k]=v end
     end
+    if type(source.ProjectileOffsetStart)=="string" then p.ProjectileOffsetStart=source.ProjectileOffsetStart end
     if source.ChargeTime==nil and type(source.ChargeTimeFrames)=="number" then
         p.ChargeTime=source.ChargeTimeFrames/60
     end

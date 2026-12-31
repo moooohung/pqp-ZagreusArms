@@ -46,8 +46,9 @@ modutil={mod={Path={Wrap=function(name,fn)
 end}}}
 local assets={weapons=weapons,hasAnim=function() return true end,follow={},loop={},
     duration={},fxGraph={},carriers={ZC_SwordParry="TestParry",ZC_SpearWeaponThrowReturn="ReturnShot"},packagesFor=function() return {} end}
-weapons.ZC_BowSplitShot={NumProjectiles=9,ProjectileAngleOffset=12,ProjectileInterval=0.03,
+weapons.ZC_BowSplitShot={Type="GUN",ProjectileOffsetStart="LEFT",NumProjectiles=9,ProjectileAngleOffset=12,ProjectileInterval=0.03,
     ChargeTime=0.1,FireOnRelease=false,FireGraphic="ZC_ZagreusTest",ChargeStartAnimation="ZC_ZagreusCharge"}
+weapons.ZC_GunGrenadeToss={ChargeTime=0.1,FireOnRelease=true,ClipSize=1,ReloadTime=1.5}
 local loader=dofile("asset_loader.lua")
 local fx=loader.projectileEffects({Effects={{Name="OnHitStun",Active=true,Duration=0.5},
     {Name="Inactive",Active=false,Duration=2}},Effect={Name="Other",Active=true,Duration=0.2}}, {})
@@ -73,8 +74,14 @@ for _,key in ipairs(arms.ORDER) do
     end
     if key=="Bow" then
         local special=overrides.WeaponTorchSpecial
+        assert(special.Type=="GUN" and special.ProjectileOffsetStart=="LEFT","bow source type and offset")
         assert(special.NumProjectiles==9 and special.ProjectileAngleOffset==12
           and special.ProjectileInterval==0.03 and special.FireOnRelease==false,"bow source spread and timing")
+    end
+    if key=="Gun" then
+        local special=overrides.WeaponLobSpecial
+        assert(special.Type=="GUN" and special.ReloadTime==1.5 and special.ClipSize==1,
+          "grenade must not inherit the native blink weapon type")
     end
     events.charge({OwnerTable=hero,name=arms.ARMS[key].rows[1][1]})
     renderer.tick()

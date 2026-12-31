@@ -238,7 +238,7 @@ local function spawn(key,hero)
     if voice then voice.onRoomEnter() end
     anim(locomotion(key,false),"move",0)
 end
-local nativeFields={"Projectile","SwapOnFire","AddOnFire","FireGraphic",
+local nativeFields={"Type","ProjectileOffsetStart","Projectile","SwapOnFire","AddOnFire","FireGraphic",
     "FireFx","FireFx2","ChargeStartAnimation","ChargeCancelGraphic"}
 local function syncNative()
     if not s.id or not s.hero or not s.override or

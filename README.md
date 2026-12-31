@@ -11,3 +11,6 @@ The optional Setup.ps1 accepts `-AssetRoot`, `-HadesIIContent`, and `-HadesGameF
 ## Verification
 
 From the plugin directory, run `tests/switch.lua` with Lua 5.2. These are mock tests, not an in-game parity test. Check each aspect in the Crossroads training area and verify switching back to native aspects.
+## Audio limitation
+
+The current plugin uses the retail Hades II Zagreus voice bank as a fallback. It does not register the separate Hades I grunt bank. ZagCoop's original Hades I grunt bank requires registration before the engine starts; the pure Lua plugin cannot assume that bank is available. Do not copy or redistribute bank files with this repository.
