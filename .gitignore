@@ -1,0 +1,13 @@
+*.pkg
+*.pkg_manifest
+*.bik
+*.bik_atlas
+*.fsb
+*.bank
+*.dll
+*.log
+*.zip
+probe-result.txt
+.env
+.env.*
+local-config.*

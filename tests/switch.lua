@@ -1,0 +1,130 @@
+-- Run from the plugin directory with Lua 5.2.
+local arms=dofile("arm_data.lua")
+local renderer=dofile("renderer.lua")
+local traits,events,alpha,scale,objects,animations={},{},{},{},{},{}
+local nextId,clock=100,1
+local native={}
+local hero={ObjectId=10,TraitDictionary={},IsDead=false}
+local function record(t) return function(a) t[a.Id or a.DestinationId]=a.Fraction or a.Name end end
+local weaponData={}
+local weapons={}
+for _,key in ipairs(arms.ORDER) do
+    local arm=arms.ARMS[key]
+    weaponData[arm.weapon]={UpgradeScreenKitAnimation="Kit_"..key}
+    for _,row in ipairs(arm.rows) do
+        weaponData[row[1]]=weaponData[row[1]] or {Sounds={FireSounds={{Name="/SFX/Player Sounds/MelStaffSwipeWhoosh"}},ImpactSounds={Organic="MelHit"}}}
+        weapons[row[2]]={FireGraphic="ZC_ZagreusTest",ChargeStartAnimation="ZC_ZagreusCharge"}
+    end
+end
+game={CurrentRun={Hero=hero,CurrentRoom={}},MapState={},WeaponData=weaponData,
+    HeroHasTrait=function(n) return traits[n]==true end,
+    GetTime=function() return clock end,GetLocation=function() return {X=10,Y=20} end,
+    GetAngle=function() return 45 end,GetVelocity=function() return 0 end,
+    LoadPackages=function() end,Teleport=function() end,SetAngle=function() end,
+    GetWeaponDataValue=function(a)
+        local k=a.WeaponName..":"..a.Property
+        return native[k] or "native_"..a.Property
+    end,
+    SetWeaponProperty=function(a) native[a.WeaponName..":"..a.Property]=a.Value end,
+    SpawnObstacle=function(a) nextId=nextId+1;objects[nextId]=a;return nextId end,
+    Destroy=function(a) objects[a.Id]=nil end,IdExists=function(a) return objects[a.Id]~=nil end,
+    SetAlpha=record(alpha),SetScale=record(scale),SetAnimation=record(animations),
+    CreateScreenComponent=function() nextId=nextId+1;objects[nextId]={};return {Id=nextId} end,
+    OpenWeaponUpgradeScreen=function(action) if action then action() end end,
+    CloseWeaponUpgradeScreen=function() end,LoadMap=function() end,
+    GetDamagedFx=function(v,p,a) return p and p.DamagedFx or "native" end,
+    SetupHeroObject=function() end,EquipWeaponUpgrade=function() end,
+    OnWeaponCharging=function(a) events.charge=a[1] end,
+    OnWeaponFired=function(a) events.fire=a[1] end,
+    OnWeaponChargeCanceled=function(a) events.cancel=a[1] end,
+    OnProjectileDeath=function(a) events.projectileDeath=a[1] end,
+    CreateProjectileFromUnit=function(a) events.returnShot=a end,
+    OnHit=function(a) events.hit=a[1] end}
+modutil={mod={Path={Wrap=function(name,fn)
+    local base=game[name]
+    game[name]=function(...) return fn(base,...) end
+end}}}
+local assets={weapons=weapons,hasAnim=function() return true end,follow={},loop={},
+    duration={},fxGraph={},carriers={ZC_SwordParry="TestParry",ZC_SpearWeaponThrowReturn="ReturnShot"},packagesFor=function() return {} end}
+local voice={onRoomEnter=function() end,playEmote=function() end,route=function(base,...) return base(...) end}
+renderer.install(arms,assets,voice,{})
+for _,key in ipairs(arms.ORDER) do
+    traits={[arms.id(key)]=true}
+    hero.Weapons={}
+    for _,row in ipairs(arms.ARMS[key].rows) do hero.Weapons[row[1]]=true end
+    renderer.tick()
+    local id=assert(renderer.state().id,key.." missing puppet")
+    assert(objects[id] and alpha[10]==0,key.." hidden hero")
+    local first=arms.ARMS[key].rows[1][1]
+    assert(native[first..":FireGraphic"]=="null",key.." native weapon suppressed")
+    local overrides=hero.WeaponDataOverride
+    for _,row in ipairs(arms.ARMS[key].rows) do
+        local w=assert(overrides[row[1]],key.." missing override")
+        assert(w.FireGraphic=="null" and w.FireFx=="null",key.." native visual leak")
+        assert(w.Sounds and w.Sounds.ImpactSounds.Organic~="MelHit",key.." native impact sound")
+        assert(not next(w.Sounds.FireSounds),key.." native firing sound")
+        assert(w.SwapOnFire==(row[3] or "null"),key.." combo routing")
+    end
+    events.charge({OwnerTable=hero,name=arms.ARMS[key].rows[1][1]})
+    renderer.tick()
+    assert(animations[id]=="ZC_ZagreusCharge",key.." charge")
+    events.fire({OwnerTable=hero,name=arms.ARMS[key].rows[1][1]})
+    renderer.tick()
+    assert(animations[id]=="ZC_ZagreusTest",key.." fire")
+    game.LoadMap()
+    assert(not renderer.state().id and alpha[10]==1 and not objects[id],key.." map cleanup")
+    assert(native[first..":FireGraphic"]=="native_FireGraphic",key.." native weapon restored")
+end
+traits={ZagreusSpearAspect=true}
+renderer.tick()
+events.projectileDeath({AttackerTable={},name="ZCA_Projectile_SpearWeaponThrow",LocationX=40,LocationY=30})
+assert(not events.returnShot and renderer.state().override.WeaponStaffBall.Projectile~="ZCA_SpearRecallTrigger")
+events.projectileDeath({AttackerTable=hero,name="ZCA_Projectile_SpearWeaponThrow",LocationX=40,LocationY=30})
+assert(renderer.state().override.WeaponStaffBall.Projectile=="ZCA_SpearRecallTrigger","recall armed")
+events.fire({OwnerTable=hero,name="WeaponStaffBall"})
+assert(events.returnShot and events.returnShot.Name=="ReturnShot" and events.returnShot.OffsetX==30,
+    "spear returns from impact")
+game.LoadMap()
+traits={ZagreusSwordAspect=true}
+renderer.tick()
+for _,step in ipairs({{"WeaponDagger","ZC_ZagreusTest"},{"WeaponDagger2","ZC_ZagreusTest"},{"WeaponDaggerMultiStab","ZC_ZagreusTest"}}) do
+    events.fire({OwnerTable=hero,name=step[1]})
+    renderer.tick()
+    assert(animations[renderer.state().id]==step[2],step[1].." combo animation")
+end
+game.WeaponData.WeaponDagger.GrannyModel="WeaponDagger_Mesh"
+game.OpenWeaponUpgradeScreen(function()
+    game.SetAnimation({Name="Kit_Sword",GrannyModel="mesh",DestinationId=42})
+    game.CloseWeaponUpgradeScreen()
+end)
+assert(animations[42]=="Kit_Sword" and alpha[42]==nil and scale[42]==nil,"native preview must not hide or resize")
+local victim={DamagedFxStyles={Default="HitSparkEnemyDamagedPhysical"}}
+local mel={DamagedFx="MelinoeHit"}
+assert(game.GetDamagedFx(victim,mel,{AttackerTable=hero,SourceWeapon="WeaponDagger"})=="HitSparkEnemyDamagedPhysical","Zagreus hit style")
+assert(game.GetDamagedFx(victim,mel,{AttackerTable={},SourceWeapon="WeaponDagger"})=="MelinoeHit","other attacker unchanged")
+for _,flag in ipairs({"HostilePolymorph","TransformArgs"}) do
+    renderer.tick()
+    game.MapState[flag]=true;renderer.tick()
+    assert(not renderer.state().id and alpha[10]==1,flag.." cleanup")
+    game.MapState[flag]=nil
+end
+for _,aspect in ipairs({"ChronosAspect","NemesisAspect"}) do
+    renderer.tick();traits[aspect]=true;renderer.tick()
+    assert(not renderer.state().id and alpha[10]==1,aspect.." restore")
+    traits[aspect]=nil
+end
+local slot=dofile("test_slot.lua")
+config={testProfileSilver=1000}
+game.GameState={Resources={OreFSilver=3},LifetimeResourcesGained={OreFSilver=7},WorldUpgrades={}}
+rom={log={info=function() end}}
+slot.active=function() return false end
+slot.grant()
+assert(game.GameState.Resources.OreFSilver==3,"other profile unchanged")
+slot.active=function() return true end
+slot.grant()
+assert(game.GameState.Resources.OreFSilver==1000 and game.GameState.LifetimeResourcesGained.OreFSilver==1004)
+assert(game.GameState.WorldUpgrades.WorldUpgradeWeaponUpgradeSystem)
+game.GameState.Resources.OreFSilver=900
+slot.grant()
+assert(game.GameState.Resources.OreFSilver==900,"grant only once")
+print("PASS: six arms, charge/fire, preview close/restore, map, polymorph, native aspects")
