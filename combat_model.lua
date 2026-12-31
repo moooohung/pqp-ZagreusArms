@@ -56,6 +56,8 @@ function M.compile(arms,assets)
             local carrier=(assets.carriers and assets.carriers[name]) or fallback[slot]
             assert(type(carrier)=="string" and carrier~="null","Missing carrier "..slot)
             local properties=arms.sourceProperties(source)
+            -- Hades I weapons do not spend Hades II mana by default.
+            properties.ManaCost=source.ManaCost or 0
             properties.Projectile=carrier
             properties.SwapOnFire=nextSlot or "null"
             properties.AddOnFire="null";properties.FireFx="null";properties.FireGraphic="null"

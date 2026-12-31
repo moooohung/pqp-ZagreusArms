@@ -110,12 +110,26 @@ function M.overlay(previous,native,plan,assets)
                 w.RepeatFireSound=nil
                 w.ChargeFx="null";w.ChargeStartFx="null"
                 w.Projectile=profile.carrier
-                -- Source stages are translated only when present. Their weapon
-                -- properties may reference imported animations or projectiles.
-                -- Keep the native charge state machine for weapons whose Hades I
-                -- definition has no stages. Its stage swaps can reintroduce
-                -- Melinoe graphics several frames after the initial override.
-                local stagesSource=source.ChargeWeaponStages or base.ChargeWeaponStages
+                -- Native charge stages spend mana and change projectiles after
+                -- the initial override. Keep only stages actually in the source.
+                -- Drop native-only callbacks while retaining callbacks added
+                -- by other modifiers to the per-hero override.
+                local nativeBase=native[slot] or {}
+                local function withoutNative(values,original,keep)
+                    if type(values)~="table" or type(original)~="table" then return values end
+                    local excluded={}
+                    for _,v in ipairs(original) do if v~=keep then excluded[v]=true end end
+                    local out={}
+                    for _,v in ipairs(values) do if not excluded[v] then out[#out+1]=v end end
+                    return #out>0 and out or nil
+                end
+                w.OnChargeFunctionNames=withoutNative(w.OnChargeFunctionNames,nativeBase.OnChargeFunctionNames,"DoWeaponCharge")
+                w.OnFiredFunctionNames=withoutNative(w.OnFiredFunctionNames,nativeBase.OnFiredFunctionNames)
+                if w.OnWeaponTriggerReleaseFunctionName==nativeBase.OnWeaponTriggerReleaseFunctionName then
+                    w.OnWeaponTriggerReleaseFunctionName=nil
+                end
+                w.ChargeWeaponData=nil
+                local stagesSource=source.ChargeWeaponStages
                 if type(stagesSource)=="table" then
                     local visual={FireGraphic=true,FireEndGraphic=true,ChargeStartAnimation=true,
                       ChargeCancelGraphic=true,ExChargeAnimation=true,AnimOnComplete=true,
@@ -133,10 +147,7 @@ function M.overlay(previous,native,plan,assets)
                         return out
                     end
                     w.ChargeWeaponStages=cleanStage(stagesSource)
-                    -- Native stage callbacks are required by the native slots.
-                    if source.ChargeWeaponStages==nil then
-                        w.ChargeWeaponData=base.ChargeWeaponData
-                    end
+                    w.ChargeWeaponData=source.ChargeWeaponData
                 end
             end
             if key=="Sword" and slot=="WeaponDaggerThrow" then

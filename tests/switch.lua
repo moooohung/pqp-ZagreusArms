@@ -189,6 +189,19 @@ local before=track.punch
 assert(not combat.step(fist,track,"WeaponLob","fire",4) and track.punch==before,"foreign event")
 local sword=plans.byKey.Sword
 assert(sword.bySlot.WeaponDagger.properties.SwapOnFire=="WeaponDagger2","compiled combo")
+local nativeBase={WeaponDagger={ManaCost=25,ChargeWeaponStages={{ManaCost=10}},
+    ChargeWeaponData={OnStageReachedFunctionName="NativeStage"},
+    OnChargeFunctionNames={"DoWeaponCharge","NativeCharge"},
+    OnFiredFunctionNames={"NativeFire"},OnWeaponTriggerReleaseFunctionName="NativeRelease"}}
+local previous={WeaponDagger={ManaCost=25,ChargeWeaponStages={{ManaCost=10}},
+    ChargeWeaponData={OnStageReachedFunctionName="NativeStage"},
+    OnChargeFunctionNames={"DoWeaponCharge","NativeCharge","ExtraCharge"},
+    OnFiredFunctionNames={"NativeFire","ExtraFire"},OnWeaponTriggerReleaseFunctionName="NativeRelease"}}
+local clean=adapter.overlay(previous,nativeBase,sword,assets).WeaponDagger
+assert(clean.ManaCost==0 and clean.ChargeWeaponStages==nil and clean.ChargeWeaponData==nil,"native charge stages")
+assert(#clean.OnChargeFunctionNames==2 and clean.OnChargeFunctionNames[2]=="ExtraCharge"
+    and #clean.OnFiredFunctionNames==1 and clean.OnFiredFunctionNames[1]=="ExtraFire"
+    and clean.OnWeaponTriggerReleaseFunctionName==nil,"native callbacks removed, external callbacks retained")
 local original=sword.bySlot.WeaponDagger.properties.Projectile
 local overlay=adapter.overlay({},game.WeaponData,sword,assets)
 overlay.WeaponDagger.Projectile="changed"
