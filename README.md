@@ -35,3 +35,9 @@ each aspect and restores the previous weapon and aspects afterward. With
 `inputProbe` also enabled, each aspect waits 15 seconds for real input
 and records charge/fire callbacks. Direct-fire checks alone do not validate
 input timing, collision, visuals, or audio. Use a disposable test save.
+
+## License
+
+The code in this repository is available under the [MIT License](LICENSE).
+The license does not cover Hades or Hades II assets, which belong to Supergiant
+Games and are not part of this repository.
