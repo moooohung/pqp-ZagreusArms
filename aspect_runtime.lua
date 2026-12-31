@@ -11,7 +11,7 @@ local function changes(plan,assets)
     for _,profile in ipairs(plan.slots) do
         local slot,source=profile.slot,profile.sourceName
         local w,pr=profile.source,profile.projectile
-        local native=game.WeaponData[slot]
+        local native=assert(game.WeaponData[slot],"Missing native weapon slot: "..slot)
         if native then
             local custom=assets.carriers and assets.carriers[source]
             local props={}

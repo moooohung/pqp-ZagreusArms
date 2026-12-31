@@ -43,9 +43,8 @@ M.ARMS = {
  Fist={weapon="WeaponSuit",pkg="ZagCoop_Fist",en="Malphon",ko="말폰",full="쌍둥이 주먹",english="Twin Fists",
   rows={
    {"WeaponSuit","ZC_FistWeapon","WeaponSuit2"},
-   {"WeaponSuit2","ZC_FistWeapon2","WeaponSuit3"},
-   {"WeaponSuitDouble","ZC_FistWeapon2","WeaponSuit3"},
-   {"WeaponSuit3","ZC_FistWeapon3","WeaponSuit"},
+   {"WeaponSuit2","ZC_FistWeapon2","WeaponSuitDouble"},
+   {"WeaponSuitDouble","ZC_FistWeapon3","WeaponSuit"},
    {"WeaponSuitDash","ZC_FistWeaponDash","WeaponSuit"},
    {"WeaponSuitRanged","ZC_FistWeaponSpecial",nil,"ProjectileAxeBlock2"},
    {"WeaponSuitCharged","ZC_FistWeapon3",nil},

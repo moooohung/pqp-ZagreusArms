@@ -112,6 +112,10 @@ for _,key in ipairs(arms.ORDER) do
         assert(special.NumProjectiles==9 and special.ProjectileAngleOffset==12
           and special.ProjectileInterval==0.03 and special.FireOnRelease==false,"bow source spread and timing")
     end
+    if key=="Fist" then
+        assert(overrides.WeaponSuit2.SwapOnFire=="WeaponSuitDouble"
+          and overrides.WeaponSuitDouble.SwapOnFire=="WeaponSuit","native fist combo route")
+    end
     if key=="Gun" then
         local special=overrides.WeaponLobSpecial
         assert(special.Type=="GUN" and special.ReloadTime==1.5 and special.ClipSize==1,
