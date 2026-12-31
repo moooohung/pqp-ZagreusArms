@@ -43,13 +43,27 @@ function M.new(slot,renderer,arms,plans,options)
         end
     end}) end
     game.OnWeaponFired({function(args)
-        if state.phase=="input" and args and args.OwnerTable==state.hero then
-            state.inputFired=true;log("Input fire: "..tostring(args.name))
+        if state.phase=="input" and args and type(args.name)=="string" and args.OwnerTable==state.hero then
+            state.inputFired[args.name]=(state.inputFired[args.name] or 0)+1
+            log("Input fire: "..tostring(args.name))
         end
         if state.phase=="firing" and args and type(args.name)=="string" and args.OwnerTable==state.hero then
             state.events[args.name]=(state.events[args.name] or 0)+1
         end
     end})
+    local function beginInput(key)
+        local arm=arms.ARMS[key]
+        local id=arms.id(key)
+        game.EquipPlayerWeapon(game.WeaponData[arm.weapon],{SkipPresentation=true,LoadPackages=true})
+        local trait=game.AddTraitToHero({TraitName=id,Rarity="Common",SkipNewTraitHighlight=true,
+          SkipUIUpdate=true,SkipQuestStatusCheck=true})
+        assert(trait or game.HeroHasTrait(id),"Could not equip input trial")
+        state.added[#state.added+1]=id
+        game.UpdateHeroTraitDictionary()
+        state.inputCharge=false;state.inputFired={}
+        state.phase="input";state.at=now()+15
+        log("Input trial ready: "..key)
+    end
     local function tick()
         if state.phase=="done" then return end
         -- The main hub blocks combat. Use the game's normal exit transition
@@ -104,23 +118,20 @@ function M.new(slot,renderer,arms,plans,options)
         end
         if now()<state.at then return end
         if state.phase=="input" then
-            log("Input trial ended: charge="..tostring(state.inputCharge==true)..", fire="..tostring(state.inputFired==true))
-            restore();return
+            local key=arms.ORDER[state.inputIndex]
+            log("Input trial ended: "..key..", charge="..tostring(state.inputCharge==true)
+              ..", fire="..tostring(next(state.inputFired)~=nil))
+            game.RemoveTrait(state.hero,arms.id(key))
+            state.inputIndex=state.inputIndex+1
+            local nextKey=arms.ORDER[state.inputIndex]
+            if nextKey then beginInput(nextKey) else restore() end
+            return
         end
         local key=arms.ORDER[state.index]
         if not key then
             if options.inputProbe==true and not state.inputStarted then
-                state.inputStarted=true
-                local arm=arms.ARMS.Bow
-                local id=arms.id("Bow")
-                game.EquipPlayerWeapon(game.WeaponData[arm.weapon],{SkipPresentation=true,LoadPackages=true})
-                local trait=game.AddTraitToHero({TraitName=id,Rarity="Common",SkipNewTraitHighlight=true,
-                  SkipUIUpdate=true,SkipQuestStatusCheck=true})
-                assert(trait or game.HeroHasTrait(id),"Could not equip input trial")
-                state.added[#state.added+1]=id
-                game.UpdateHeroTraitDictionary()
-                state.phase="input";state.at=now()+90
-                log("Input trial ready: Bow, 90 seconds")
+                state.inputStarted=true;state.inputIndex=1
+                beginInput(arms.ORDER[1])
             else restore() end
             return
         end

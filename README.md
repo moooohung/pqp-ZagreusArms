@@ -32,6 +32,6 @@ each weapon, interruption, and aspect transition in the game.
 The optional in-game diagnostics are off by default. With `combatProbe` enabled,
 only profile 4 in the Crossroads training rooms is tested. It temporarily equips
 each aspect and restores the previous weapon and aspects afterward. With
-`inputProbe` also enabled, the final Bow trial waits 90 seconds for real input
+`inputProbe` also enabled, each aspect waits 15 seconds for real input
 and records charge/fire callbacks. Direct-fire checks alone do not validate
 input timing, collision, visuals, or audio. Use a disposable test save.
