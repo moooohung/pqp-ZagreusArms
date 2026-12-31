@@ -32,6 +32,7 @@ function M.new(slot,renderer,arms,plans)
         for _,t in ipairs(state.originalTraits) do
             game.AddTraitToHero({TraitData=t,PreProcessedForDisplay=true,SkipNewTraitHighlight=true,SkipUIUpdate=true})
         end
+        game.UpdateHeroTraitDictionary()
         state.phase="done"
         log("Finished; direct fire results: "..table.concat(state.results,", "))
     end
@@ -103,6 +104,9 @@ function M.new(slot,renderer,arms,plans)
                 SkipUIUpdate=true,SkipQuestStatusCheck=true})
             assert(trait or game.HeroHasTrait(id),"Could not equip "..key)
             state.added[#state.added+1]=id
+            -- SkipUIUpdate also skips the engine's trait dictionary refresh.
+            -- The renderer queries that dictionary, not the raw trait list.
+            game.UpdateHeroTraitDictionary()
             state.events={};state.phase="check";state.at=now()+1.5
         elseif state.phase=="check" then
             local visual=renderer.state()
