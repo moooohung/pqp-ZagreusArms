@@ -195,7 +195,7 @@ function M.projectileEffects(source,fx)
     end
     return result
 end
-function M.install(root, arms)
+function M.install(root, arms, combat, adapter)
     local base=path(root,"build","content","Game")
     local anim={}
     for _,rel in ipairs({"Animations/ZagCoop_Zagreus.sjson","Animations/ZagCoop_Fx.sjson"}) do
@@ -204,6 +204,19 @@ function M.install(root, arms)
     M.nativeWeapons=index(read(rom.paths.Content(),"Game/Weapons/PlayerWeapons.sjson").Weapons)
     M.weapons=index(read(base,"Weapons/ZagCoop_Weapons.sjson").Weapons)
     M.projectiles=index(read(base,"Projectiles/ZagCoop_Projectiles.sjson").Projectiles)
+    local weaponFile=path(rom.paths.Content(),"Game/Weapons/PlayerWeapons.sjson")
+    local lockBudget=0
+    for _,key in ipairs(arms.ORDER) do
+        for _,row in ipairs(arms.ARMS[key].rows) do
+            local source=assert(M.weapons[row[2]],row[2])
+            lockBudget=lockBudget+size(combat.locks(source,row[1]))
+        end
+    end
+    assert(lockBudget<fileSize(weaponFile)*4,"Weapon lock patch exceeds safe SJSON budget")
+    sjson.hook(weaponFile,function(data)
+        adapter.injectLocks(data,M.nativeWeapons,arms,M.weapons,combat)
+        return data
+    end)
     local roots, seen={},{}
     -- Flatten the original effect graph. Child animations are spawned separately
     -- so their initialization never runs recursively on the puppet.

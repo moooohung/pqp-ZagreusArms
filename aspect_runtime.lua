@@ -6,80 +6,16 @@ local function append(t,v)
 end
 local geometry={ArcStart=true,ArcEnd=true,Speed=true,Range=true,Fuse=true,CheckUnitImpact=true,
     UseRadialImpact=true,StartDelay=true,AttachToOwner=true,DamageRadius=true,BlastDuration=true,BlastSpeed=true}
-local function changes(arm,assets,arms)
+local function changes(plan,assets)
     local out={}
-    for _,r in ipairs(arm.rows) do
-        local slot,source,nextSlot=r[1],r[2],r[3]
-        local w=assert(assets.weapons[source],source)
-        local pr=assert(assets.projectiles[w.Projectile],"Missing projectile for "..source)
+    for _,profile in ipairs(plan.slots) do
+        local slot,source=profile.slot,profile.sourceName
+        local w,pr=profile.source,profile.projectile
         local native=game.WeaponData[slot]
         if native then
-            local carriers={
-                WeaponDagger="ProjectileDaggerSliceLeft",WeaponDagger2="ProjectileDaggerSliceRight",
-                WeaponDaggerMultiStab="ProjectileDagger",WeaponDaggerDouble="ProjectileDaggerSliceDouble",
-                WeaponDaggerDash="ProjectileDaggerDash",WeaponDagger5="ProjectileDaggerBackstab",
-                WeaponDaggerThrow="ZCA_SwordNova",
-                WeaponStaffSwing="ProjectileStaffSwing1",WeaponStaffSwing2="ProjectileStaffSwing2",
-                WeaponStaffSwing3="ProjectileStaffSwing3",WeaponStaffSwing5="ProjectileSwing5",
-                WeaponStaffDash="ProjectileStaffDash",WeaponStaffBall="ProjectileStaffBall",
-                WeaponAxe="ProjectileAxe3",WeaponAxe2="ProjectileAxe2",WeaponAxe3="ProjectileAxeOverhead",
-                WeaponAxe4="ProjectileAxeNergalFast",WeaponAxe5="ProjectileAxeNergalFast",
-                WeaponAxeDash="ProjectileAxeDash",WeaponAxeSpin="ProjectileAxeSpin",
-                WeaponAxeSpecial="ProjectileDaggerThrow",WeaponAxeSpecialSwing="ProjectileDaggerThrow",
-                WeaponTorch="ProjectileTorchBall",WeaponTorchSpecial="ProjectileTorchOrbit",
-                WeaponSuit="ProjectileSuit",WeaponSuit2="ProjectileSuit2",WeaponSuitDouble="ProjectileSuitDouble",
-                WeaponSuit3="ProjectileSuit3",WeaponSuitDash="ProjectileSuitDash",
-                WeaponSuitRanged="ProjectileAxeBlock2",WeaponSuitCharged="ProjectileSuitCharged",
-                WeaponLob="ProjectileLob",WeaponLobGun="ProjectileThrowChargedSmall",
-                WeaponLobSpecial="ProjectileThrowBlink"}
             local custom=assets.carriers and assets.carriers[source]
-            local carrier=custom or carriers[slot]
-            assert(type(carrier)=="string" and carrier~="null","Invalid projectile for "..slot)
-            -- The native weapon runs on the real 3D hero. Never pass a ZC Bink
-            -- to its native animation slots: the separate puppet owns those clips.
-            local props={Projectile=carrier,NumProjectiles=1,ProjectileAngleOffset=0,
-                ProjectileInterval=0,ProjectileIntervalStart=0,AddOnFire="null",FireFx="null",
-                FireGraphic="null",ChargeStartAnimation="null",ChargeCancelGraphic="null"}
-            if custom then
-                for k,v in pairs(arms.sourceProperties(w)) do props[k]=v end
-                -- The source weapon's spread and firing cadence matter as
-                -- much as its projectile's shape (notably the bow special).
-                for _,k in ipairs({"NumProjectiles","ProjectileAngleOffset","ProjectileAngleStartOffset",
-                  "ProjectileInterval","ProjectileIntervalStart","ProjectileSpacing","ProjectileAngleStartOffset","FullyAutomatic",
-                  "ChargeDamageMultiplier","ChargeRangeMultiplier","ChargeSpeedMultiplier","ChargeVelocityMultiplier",
-                  "Cooldown","ForceReleaseOnSwap","CancelChargeOnRelease","LockTriggerForCharge"}) do
-                    local v=w[k]
-                    if type(v)=="number" or type(v)=="boolean" then props[k]=v end
-                end
-                -- Native slots have their own charge and recovery values.
-                -- A frame-based source charge must also replace ChargeTime.
-                if type(w.ChargeTimeFrames)=="number" and w.ChargeTime==nil then
-                    props.ChargeTime=w.ChargeTimeFrames/60
-                end
-                for _,k in ipairs({"AutoLock","AutoLockRange","AutoLockArcDistance","BarrelLength",
-                  "SelfVelocity","SelfVelocityCap","RootOwnerWhileFiring","BlockMoveInput",
-                  "CancelMovement","ChargeCancelMovement","FireOnRelease","ChargeTime",
-                  "ControlWindow","LockTrigger","LockTriggerForCharge","CancelChargeOnRelease",
-                  "CancelChargeOnControlRemoved","UseTargetAngle"}) do
-                    local v=w[k]
-                    if type(v)=="number" or type(v)=="boolean" then props[k]=v end
-                end
-            end
-            if custom and type(w.ProjectileOffsetStart)=="string" then
-                props.ProjectileOffsetStart=w.ProjectileOffsetStart
-            end
-            if nextSlot then props.SwapOnFire=nextSlot end
-            if custom and slot:match("^WeaponDagger") then
-                -- Dagger's extra hit is injected by AddOnFire, not by the
-                -- source sword's three-step SwapOnFire chain.
-                props.AddOnFire="null"
-                props.TreatProjectilesAsUniqueVolleys=false
-                if slot=="WeaponDaggerMultiStab" then props.SwapOnFire="WeaponDagger" end
-            end
-            if slot=="WeaponDaggerThrow" then
-                props.FireOnRelease=false;props.ChargeTime=0.3;props.Cooldown=0.5
-                props.AutoLock=false;props.ShowFreeAimLine=false;props.BarrelLength=80
-            end
+            local props={}
+            for k,v in pairs(profile.properties) do props[k]=v end
             local p={}
             -- Custom projectiles already contain the source geometry.
             if not custom then
@@ -103,10 +39,8 @@ local function changes(arm,assets,arms)
             else p={} end
             out[#out+1]={WeaponName=slot,ExcludeLinked=true,WeaponProperties=props,
                 ProjectileProperties=p}
-            -- Copy the source's active lock phases onto the native slot's
-            -- named effects. The engine indexes effects by native weapon name.
-            -- Do not copy source effects with Trigger callbacks or inactive
-            -- hammer-only variants into the base weapon.
+            -- Disable native lock phases and enable the source's own named
+            -- phases. Their counts and durations need not match the native slot.
             local function nativeEffects(name,seen)
                 if seen[name] then return nil end
                 seen[name]=true
@@ -117,35 +51,27 @@ local function changes(arm,assets,arms)
                 if type(parent)=="table" then parent=parent[1] end
                 if type(parent)=="string" then return nativeEffects(parent,seen) end
             end
+            local function lock(e)
+                return type(e)=="table" and e.Active~=false and e.Trigger==nil and type(e.Name)=="string"
+                  and (e.DisableAttack==true or e.DisableMove==true or e.RequestTriggerLock==true)
+            end
             if custom then
-                local srcLocks,dstLocks={},{}
-                local function lock(e)
-                    return type(e)=="table" and e.Active~=false and e.Trigger==nil
-                      and type(e.Name)=="string" and
-                      (e.DisableAttack==true or e.DisableMove==true or e.RequestTriggerLock==true)
-                end
-                for _,e in ipairs(w.Effects or {}) do if lock(e) then srcLocks[#srcLocks+1]=e end end
-                for _,e in ipairs(nativeEffects(slot,{}) or {}) do if lock(e) then dstLocks[#dstLocks+1]=e end end
-                for i,e in ipairs(dstLocks) do
-                    local src=srcLocks[i]
-                    local values={Active=src~=nil}
-                    if src then
-                        values.Duration=src.Duration or (type(src.DurationFrames)=="number" and src.DurationFrames/60 or nil)
-                        for _,k in ipairs({"DisableMove","DisableRotate","DisableAttack","RequestTriggerLock","Cancelable"}) do
-                            values[k]=src[k]==true
-                        end
-                    end
-                    for property,value in pairs(values) do
+                for _,e in ipairs(nativeEffects(slot,{}) or {}) do
+                    if lock(e) then
                         out[#out+1]={WeaponName=slot,ExcludeLinked=true,EffectName=e.Name,
-                            EffectProperty=property,ChangeValue=value,ChangeType="Absolute"}
+                          EffectProperty="Active",ChangeValue=false,ChangeType="Absolute"}
                     end
+                end
+                for _,e in ipairs(profile.locks) do
+                    out[#out+1]={WeaponName=slot,ExcludeLinked=true,EffectName=e.Name,
+                      EffectProperty="Active",ChangeValue=true,ChangeType="Absolute"}
                 end
             end
         end
     end
     return out
 end
-function M.register(arms,assets)
+function M.register(arms,assets,plans)
     local screen=game.ScreenData
     local order=screen.WeaponUpgradeScreen.DisplayOrder
     local function categoryFor(weapon)
@@ -164,7 +90,7 @@ function M.register(arms,assets)
           AddOutgoingDamageModifiers={ValidWeapons=(game.WeaponSets and game.WeaponSets.HeroPrimarySecondaryWeapons) or {arm.weapon},
             ValidWeaponMultiplier={BaseValue=1,SourceIsMultiplier=true},ReportValues={ReportedDamageBonus="ValidWeaponMultiplier"}},
           ExtractValues={{Key="ReportedDamageBonus",ExtractAs="DamageBonus",Format="PercentDelta"}},
-          PropertyChanges=changes(arm,assets,arms)}
+          PropertyChanges=changes(plans.byKey[key],assets)}
         game.TraitData[id]=trait
         if game.TraitSetData and game.TraitSetData.Aspects then game.TraitSetData.Aspects[id]=trait end
         game.WeaponShopItemData[id]={Name=id,WeaponName=arm.weapon,HideAfterPurchased=true,IconScale=0.8,UnlockTextId="WeaponShopAspectUnlock",SkipAutoEquip=true,Cost={OreFSilver=1},

@@ -1,9 +1,8 @@
 local M={}
 local s={id=nil,hero=nil,heroId=nil,arm=nil,slot=nil,anim=nil,untilTime=0,phase=nil,angle=nil,x=nil,y=nil}
-local data,assets,voice
+local data,assets,voice,plans,combat,adapter
 local internalAlpha=false
 local pending=nil
-local fistStep,fistTime=0,0
 local spearState=nil
 local fxQueue={}
 local activeFx={}
@@ -41,7 +40,6 @@ local function anim(name,phase,duration)
 end
 function M.clear()
     pending=nil;fxQueue={}
-    fistStep=0;fistTime=0
     if spearState and spearState.marker then call(game.Destroy,{Id=spearState.marker}) end
     spearState=nil
     if s.id then
@@ -105,127 +103,9 @@ local function spawn(key,hero)
     call(game.SetAlpha,{Id=hero.ObjectId,Fraction=0,Duration=0})
     s.id=id;s.hero=hero;s.heroId=hero.ObjectId;s.arm=key;s.oldSilence=hero.SilenceMelinoe
     s.room=game.CurrentRun and game.CurrentRun.CurrentRoom
-    s.alpha=1;s.lastWall=(os and os.time and os.time() or 0)
+    s.combat={};s.alpha=1;s.lastWall=(os and os.time and os.time() or 0)
     local previous=hero.WeaponDataOverride
-    local overrides={}
-    for k,v in pairs(previous or {}) do overrides[k]=v end
-    -- Keep the native weapon logic and boons; remove Melinoe's voice cues
-    -- from the per-hero copies only. Charge stages otherwise reapply her
-    -- projectile and FireGraphic over the special after the aspect is equipped.
-    local function cleanSounds(v)
-        if type(v)~="table" then return v end
-        local out={}
-        for k,item in pairs(v) do
-            if not (type(item)=="table" and type(item.Name)=="string" and
-              (item.Name:find("/VO/MelinoeEmotes/",1,true) or item.Name:find("/SFX/Player Sounds/Mel",1,true))) then
-                out[k]=cleanSounds(item)
-            end
-        end
-        -- DoWeaponSounds uses pairs, so sparse sound lists are supported.
-        return out
-    end
-    for _,row in ipairs(arm.rows) do
-        local slot=row[1]
-        local base=overrides[slot] or (game.WeaponData and game.WeaponData[slot])
-        if base then
-            local w={}
-            for k,v in pairs(base) do w[k]=v end
-            if base.Sounds then w.Sounds=cleanSounds(base.Sounds) end
-            local source=assets.weapons[row[2]]
-            if source then
-                for k,v in pairs(data.sourceProperties(source)) do w[k]=v end
-                -- Do not allow native charge stages to reapply Melinoe's projectile,
-                -- graphics or voice. Preserve native control callbacks and boon logic.
-                w.ChargeWeaponStages=nil
-                w.ChargeCancelGraphic="null"
-                w.ChargeStartAnimation="null"
-                w.FireGraphic="null"
-                w.SwapOnFire=row[3] or "null"
-                -- The native dagger adds an extra backstab on every swing;
-                -- it is not part of the source sword's three-hit sequence.
-                w.AddOnFire="null"
-                w.CancelHitSpark=false
-                do
-                    local sounds={}
-                    for k,v in pairs(w.Sounds or {}) do sounds[k]=v end
-                    sounds.FireSounds={}
-                    sounds.ChargeSounds={}
-                    sounds.PreAttackSounds={}
-                    local hit=({
-                      Sword={body="/SFX/SwordWallHitClank",wall="/SFX/SwordWallHitClankSmall"},
-                      Spear={body="/SFX/SwordWallHitClank",wall="/SFX/SwordWallHitClankSmall"},
-                      Shield={body="/SFX/MetalOrganicHitSHIELD",wall="/SFX/Player Sounds/ShieldObstacleHit"},
-                      Bow={body="/SFX/DaggerImpactOrganic",wall="/SFX/SwordWallHitClankSmall"},
-                      Fist={body="/SFX/MetalOrganicHitSHIELD",wall="/SFX/SwordWallHitClankSmall"},
-                      Gun={body="/SFX/DaggerImpactOrganic",wall="/SFX/SwordWallHitClankSmall"},
-                    })[key]
-                    if hit then
-                        sounds.ImpactSounds={Organic=hit.body,Bone=hit.body,Robot=hit.wall,
-                          Stone=hit.wall,Brick=hit.wall,Metal=hit.wall,Armored=hit.wall,
-                          Invulnerable=hit.wall,StoneObstacle=hit.wall,BrickObstacle=hit.wall,
-                          MetalObstacle=hit.wall,Default=hit.body}
-                    end
-                    w.Sounds=sounds
-                end
-                w.FireFx="null"
-                w.FireFx2="null"
-                w.FireEndGraphic="null"
-                w.FireSounds={}
-                w.FireSound=nil
-                w.RepeatFireSound=nil
-                w.ChargeFx="null";w.ChargeStartFx="null"
-                if assets.carriers and assets.carriers[row[2]] then
-                    w.Projectile=assets.carriers[row[2]]
-                end
-                for _,k in ipairs({"ChargeTime","FireOnRelease","MinChargeToFire","LockTriggerForCharge","CancelChargeOnRelease","ChargeCancelMovement"}) do
-                    if source[k]~=nil then w[k]=source[k] end
-                end
-                if source.ChargeTime==nil and type(source.ChargeTimeFrames)=="number" then
-                    w.ChargeTime=source.ChargeTimeFrames/60
-                end
-                -- Source stages are translated only when present. Their weapon
-                -- properties may reference imported animations or projectiles.
-                -- Keep the native charge state machine for weapons whose Hades I
-                -- definition has no stages. Its stage swaps can reintroduce
-                -- Melinoe graphics several frames after the initial override.
-                local stagesSource=source.ChargeWeaponStages or base.ChargeWeaponStages
-                if type(stagesSource)=="table" then
-                    local visual={FireGraphic=true,FireEndGraphic=true,ChargeStartAnimation=true,
-                      ChargeCancelGraphic=true,ExChargeAnimation=true,AnimOnComplete=true,
-                      FireFx=true,FireFx2=true,ChargeFx=true,ChargeStartFx=true,
-                      FireSound=true,RepeatFireSound=true}
-                    local function cleanStage(v)
-                        if type(v)~="table" then return v end
-                        local out={}
-                        for k,x in pairs(v) do
-                            if visual[k] then out[k]="null"
-                            elseif k=="FireSounds" or k=="Sounds" then out[k]={}
-                            elseif k=="Projectile" and type(x)=="string" then out[k]=w.Projectile
-                            else out[k]=cleanStage(x) end
-                        end
-                        return out
-                    end
-                    w.ChargeWeaponStages=cleanStage(stagesSource)
-                    -- Native stage callbacks are required by the native slots.
-                    if source.ChargeWeaponStages==nil then
-                        w.ChargeWeaponData=base.ChargeWeaponData
-                    end
-                end
-            end
-            if key=="Sword" and slot=="WeaponDaggerThrow" then
-                w.ManaCost=0;w.FireGraphic="null";w.ChargeStartAnimation="null"
-                w.FireOnRelease=false;w.AutoLock=false;w.ChargeTime=0.3
-                w.ChargeWeaponStages={{Wait=0.3,ForceRelease=true,HideStageReachedFx=true,
-                    WeaponProperties={Projectile=assert(assets.carriers["ZC_SwordParry"],"Missing sword parry geometry"),FireGraphic="null",NumProjectiles=1,
-                      AdditionalProjectileWaveChance=0,ProjectileInterval=0,ProjectileAngleOffset=0}}}
-                w.ChargeWeaponData={OnStageReachedFunctionName="DaggerChargeStage",
-                    EmptyChargeFunctionName="EmptyDaggerCharge"}
-                w.OnChargeFunctionNames={"DoWeaponCharge"}
-                w.CustomChannelSlowEvent=nil
-            end
-            overrides[slot]=w
-        end
-    end
+    local overrides=adapter.overlay(previous,game.WeaponData or {},plans.byKey[key],assets)
     s.previousOverride=previous;s.override=overrides
     hero.WeaponDataOverride=overrides
     -- Native weapon instances are separate from the Lua presentation table.
@@ -401,25 +281,16 @@ function M.tick()
     end
 end
 local function rowFor(name)
-    if not s.arm then return nil end
-    for _,r in ipairs(data.ARMS[s.arm].rows) do if r[1]==name then return r end end
+    local p=s.arm and plans.byKey[s.arm].bySlot[name]
+    return p and p.row
 end
 local function event(args,phase)
     local hero=h()
     if type(args)~="table" or not hero or args.OwnerTable~=hero or not s.id then return end
     local key=current()
     if key~=s.arm then return end
-    local r=rowFor(args.name)
-    local w=r and assets.weapons[r[2]]
-    -- The native suit has fewer combo slots than the source five-punch
-    -- sequence. Advance the source presentation on actual fires, not inputs.
-    if phase=="fire" and s.arm=="Fist" and
-      (args.name=="WeaponSuit" or args.name=="WeaponSuit2" or args.name=="WeaponSuit3" or args.name=="WeaponSuitDouble") then
-        local t=time()
-        if t-fistTime>0.8 then fistStep=0 end
-        fistStep=fistStep%5+1;fistTime=t
-        w=assets.weapons["ZC_FistWeapon"..(fistStep==1 and "" or tostring(fistStep))] or w
-    end
+    local profile,w,sourceName=combat.step(plans.byKey[s.arm],s.combat,args.name,phase,time())
+    local r=profile and profile.row
     if phase=="fire" and s.arm=="Spear" and args.name=="WeaponStaffBall" then
         if spearState and spearState.x and spearState.y then
             local state=spearState
@@ -433,6 +304,7 @@ local function event(args,phase)
                   Angle=math.deg(math.atan(-dy,dx))})
             end
             w=assets.weapons.ZC_SpearWeaponThrowReturn or w
+            sourceName=assets.weapons.ZC_SpearWeaponThrowReturn and "ZC_SpearWeaponThrowReturn" or sourceName
             if s.override and s.override.WeaponStaffBall then
                 s.override.WeaponStaffBall.Projectile=assets.carriers.ZC_SpearWeaponThrow
                 call(game.SetWeaponProperty,{WeaponName="WeaponStaffBall",DestinationId=s.heroId,
@@ -470,17 +342,16 @@ local function event(args,phase)
         pending={id=s.id,name=name,phase=phase,duration=duration}
     end
     if phase=="fire" and type(game.PlaySound)=="function" then
-        local fx=assets.weaponSounds and assets.weaponSounds[r[2]]
+        local fx=assets.weaponSounds and (assets.weaponSounds[sourceName] or assets.weaponSounds[r[2]])
         local cues=assets.cues and assets.cues[w.FireGraphic]
         if fx and not (cues and #cues>0) then call(game.PlaySound,{Name=fx,Id=s.heroId}) end
     end
     if phase=="fire" and voice then
-        local special=args.name=="WeaponDaggerThrow" or args.name=="WeaponStaffBall" or args.name=="WeaponAxeSpecial" or args.name=="WeaponTorchSpecial" or args.name=="WeaponSuitRanged" or args.name=="WeaponLobSpecial"
-        voice.playEmote(special and "special" or "attack",s.heroId,s.arm)
+        voice.playEmote(profile.role=="special" and "special" or "attack",s.heroId,s.arm)
     end
 end
-function M.install(arms,assetModule,voiceModule,mod)
-    data,assets,voice=arms,assetModule,voiceModule
+function M.install(arms,assetModule,voiceModule,mod,compiled,combatModule,adapterModule)
+    data,assets,voice,plans,combat,adapter=arms,assetModule,voiceModule,compiled,combatModule,adapterModule
     local wrap=modutil.mod.Path.Wrap
     local soundScope=nil
     if type(game.PlaySound)=="function" then
@@ -566,6 +437,7 @@ function M.install(arms,assetModule,voiceModule,mod)
             -- The engine also reports charge cancellation after a successful fire.
             -- Never erase a queued fire or its recovery in that case.
             if pending and pending.phase=="charge" then pending=nil end
+            if s.combat then combat.cancel(s.combat) end
             if s.phase=="charge" and not (pending and pending.phase=="fire") then s.untilTime=0 end
         end
     end}) end

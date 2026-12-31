@@ -14,3 +14,16 @@ From the plugin directory, run `tests/switch.lua` with Lua 5.2. These are mock t
 ## Audio limitation
 
 The current plugin uses the retail Hades II Zagreus voice bank as a fallback. It does not register the separate Hades I grunt bank. ZagCoop's original Hades I grunt bank requires registration before the engine starts; the pure Lua plugin cannot assume that bank is available. Do not copy or redistribute bank files with this repository.
+
+## Runtime architecture
+
+\`combat_model.lua\` compiles the local source weapons into a validated graph of
+slot mappings, source properties, projectiles, combo targets, and lock phases.
+\`native_adapter.lua\` translates the graph to per-hero native weapon overrides
+and injects inactive named lock definitions. The aspect activates only its own
+locks; native locks are restored when the aspect is removed. The renderer
+consumes the same graph and advances presentation on confirmed fire events.
+
+The native engine still owns collision, firing and boon processing. Presentation
+and lock translation tests do not establish exact Hades I combat parity; verify
+each weapon, interruption, and aspect transition in the game.

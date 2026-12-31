@@ -59,8 +59,29 @@ assert(#fx.Effects==1 and fx.Effects[1].Duration==0.5 and fx.Effect.Duration==0.
 weapons.ZC_SwordWeapon.FireFx="ZC_TestRoot"
 assets.fxGraph={ZC_TestRoot={children={"QuickFlashRed"}},
     QuickFlashRed={native=true,children={}}}
+assets.projectiles={test={}}
+for _,key in ipairs(arms.ORDER) do
+    for _,row in ipairs(arms.ARMS[key].rows) do weapons[row[2]].Projectile="test" end
+end
+weapons.ZC_FistWeapon4={FireGraphic="Fist4"}
+weapons.ZC_FistWeapon5={FireGraphic="Fist5"}
+local combat=dofile("combat_model.lua")
+local adapter=dofile("native_adapter.lua")
+weapons.ZC_SwordWeapon.Effects={
+    {Name="First",DurationFrames=5,DisableAttack=true,RequestTriggerLock=true},
+    {Name="Second",DurationFrames=11,DisableAttack=true,Cancelable=true},
+    {Name="Third",DurationFrames=19,DisableMove=true,Cancelable=true}}
+local lockData={Weapons={{Name="WeaponDagger",Effects={{Name="NativeLock",DisableAttack=true}}}}}
+local nativeLocks={WeaponDagger=lockData.Weapons[1]}
+adapter.injectLocks(lockData,nativeLocks,arms,weapons,combat)
+assert(#lockData.Weapons[1].Effects==4,"all source phases injected")
+assert(lockData.Weapons[1].Effects[2].Active==false and lockData.Weapons[1].Effects[4].DurationFrames==19,
+    "injected phases inactive by default")
+adapter.injectLocks(lockData,nativeLocks,arms,weapons,combat)
+assert(#lockData.Weapons[1].Effects==4,"injection is idempotent")
+local plans=combat.compile(arms,assets)
 local voice={onRoomEnter=function() end,playEmote=function() end,route=function(base,...) return base(...) end}
-renderer.install(arms,assets,voice,{})
+renderer.install(arms,assets,voice,{},plans,combat,adapter)
 for _,key in ipairs(arms.ORDER) do
     traits={[arms.id(key)]=true}
     hero.Weapons={}
@@ -152,10 +173,31 @@ assert(game.GameState.WorldUpgrades.WorldUpgradeWeaponUpgradeSystem)
 game.GameState.Resources.OreFSilver=900
 slot.grant()
 assert(game.GameState.Resources.OreFSilver==900,"grant only once")
+-- Verify the source graph advances only on actual fires and resets after a gap.
+local track={}
+local fist=plans.byKey.Fist
+local _,_,n=combat.step(fist,track,"WeaponSuit","charge",1)
+assert(n=="ZC_FistWeapon" and not track.punch,"charge must not advance combo")
+combat.cancel(track)
+for i=1,5 do
+    local _,_,name=combat.step(fist,track,"WeaponSuit","fire",1+i*0.1)
+    assert(name=="ZC_FistWeapon"..(i==1 and "" or tostring(i)),"fist source step "..i)
+end
+local _,_,reset=combat.step(fist,track,"WeaponSuit","fire",3)
+assert(reset=="ZC_FistWeapon","combo reset")
+local before=track.punch
+assert(not combat.step(fist,track,"WeaponLob","fire",4) and track.punch==before,"foreign event")
+local sword=plans.byKey.Sword
+assert(sword.bySlot.WeaponDagger.properties.SwapOnFire=="WeaponDagger2","compiled combo")
+local original=sword.bySlot.WeaponDagger.properties.Projectile
+local overlay=adapter.overlay({},game.WeaponData,sword,assets)
+overlay.WeaponDagger.Projectile="changed"
+assert(sword.bySlot.WeaponDagger.properties.Projectile==original,"adapter must not mutate graph")
 -- Exercise aspect registration, including the source-property conversion path.
 game.ScreenData={WeaponUpgradeScreen={DisplayOrder={}},WeaponShop={ItemCategories={}}}
 game.TraitData={};game.WeaponShopItemData={};game.TraitSetData={}
-assets.nativeWeapons={};assets.projectiles={test={}}
+assets.nativeWeapons={WeaponDagger={Effects={{Name="NativeLock",DisableAttack=true}}}}
+assets.projectiles={test={}}
 for _,key in ipairs(arms.ORDER) do
     local arm=arms.ARMS[key]
     game.WeaponData[arm.weapon].GrannyModel="TestModel"
@@ -167,8 +209,16 @@ for _,key in ipairs(arms.ORDER) do
     end
 end
 local aspects=dofile("aspect_runtime.lua")
-aspects.register(arms,assets)
+aspects.register(arms,assets,plans)
 assert(game.TraitData.ZagreusBowAspect.PropertyChanges[2].WeaponProperties.NumProjectiles==9,
     "registered bow spread")
 assert(game.TraitData.ZagreusGunAspect,"all aspects registered")
+local enabled,disabled=0,0
+for _,c in ipairs(game.TraitData.ZagreusSwordAspect.PropertyChanges) do
+    if c.WeaponName=="WeaponDagger" and c.EffectProperty=="Active" then
+        if c.EffectName=="NativeLock" and c.ChangeValue==false then disabled=disabled+1 end
+        if c.EffectName:match("^ZCA_Lock_") and c.ChangeValue==true then enabled=enabled+1 end
+    end
+end
+assert(enabled==3 and disabled==1,"source phases are not zipped to native phase count")
 print("PASS: six arms, charge/fire, preview close/restore, map, polymorph, native aspects")

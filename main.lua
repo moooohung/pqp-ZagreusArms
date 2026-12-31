@@ -22,9 +22,16 @@ local assets=import "asset_loader.lua"
 local aspects=import "aspect_runtime.lua"
 local renderer=import "renderer.lua"
 local voice=import "voice.lua"
-local ok,err=pcall(assets.install,prepared,arms)
+local combat=import "combat_model.lua"
+local adapter=import "native_adapter.lua"
+local ok,err=pcall(assets.install,prepared,arms,combat,adapter)
 if not ok then
     rom.log.info("[pqp-ZagreusArms] Asset initialization failed: "..tostring(err))
+    return
+end
+local compiled,plans=pcall(combat.compile,arms,assets)
+if not compiled then
+    rom.log.info("[pqp-ZagreusArms] Combat graph invalid: "..tostring(plans))
     return
 end
 aspects.texts(arms)
@@ -34,8 +41,8 @@ mods.on_all_mods_loaded(function()
         local mod=modutil.mod.Mod.Register(_PLUGIN.guid)
         local testSlot=import "test_slot.lua"
         testSlot.install(config,mod)
-        aspects.register(arms,assets)
-        renderer.install(arms,assets,voice,mod)
+        aspects.register(arms,assets,plans)
+        renderer.install(arms,assets,voice,mod,plans,combat,adapter)
         -- The ImGui draw callback stops when the game window is unfocused.
         -- Run after the game's simulation update instead, as ZagCoop does.
         local updateSeen=false
