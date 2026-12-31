@@ -337,7 +337,7 @@ function M.tick()
         if node.random then
             if #node.children>0 then emit(node.children[math.random(#node.children)],angle,seen) end
         else
-            if assets.hasAnim(name) then
+            if node.native or assets.hasAnim(name) then
                 -- Retain each source effect's own angular offset (some
                 -- sword and rail swipes are authored at 90/180 degrees).
                 local rotation=angle+(node.angle or 0)

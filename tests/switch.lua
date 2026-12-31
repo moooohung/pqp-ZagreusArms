@@ -29,6 +29,7 @@ game={CurrentRun={Hero=hero,CurrentRoom={}},MapState={},WeaponData=weaponData,
     SpawnObstacle=function(a) nextId=nextId+1;objects[nextId]=a;return nextId end,
     Destroy=function(a) objects[a.Id]=nil end,IdExists=function(a) return objects[a.Id]~=nil end,
     SetAlpha=record(alpha),SetScale=record(scale),SetAnimation=record(animations),
+    CreateAnimation=function(a) events.fx=a.Name end,
     CreateScreenComponent=function() nextId=nextId+1;objects[nextId]={};return {Id=nextId} end,
     OpenWeaponUpgradeScreen=function(action) if action then action() end end,
     CloseWeaponUpgradeScreen=function() end,LoadMap=function() end,
@@ -50,9 +51,14 @@ weapons.ZC_BowSplitShot={Type="GUN",ProjectileOffsetStart="LEFT",NumProjectiles=
     ChargeTime=0.1,FireOnRelease=false,FireGraphic="ZC_ZagreusTest",ChargeStartAnimation="ZC_ZagreusCharge"}
 weapons.ZC_GunGrenadeToss={ChargeTime=0.1,FireOnRelease=true,ClipSize=1,ReloadTime=1.5}
 local loader=dofile("asset_loader.lua")
+assert(loader.isNativeFx("QuickFlashRed") and loader.isNativeFx("RadialNovaSwordParry")
+  and not loader.isNativeFx("not-an-animation"),"native effect allowlist")
 local fx=loader.projectileEffects({Effects={{Name="OnHitStun",Active=true,Duration=0.5},
     {Name="Inactive",Active=false,Duration=2}},Effect={Name="Other",Active=true,Duration=0.2}}, {})
 assert(#fx.Effects==1 and fx.Effects[1].Duration==0.5 and fx.Effect.Duration==0.2,"source hit effects")
+weapons.ZC_SwordWeapon.FireFx="ZC_TestRoot"
+assets.fxGraph={ZC_TestRoot={children={"QuickFlashRed"}},
+    QuickFlashRed={native=true,children={}}}
 local voice={onRoomEnter=function() end,playEmote=function() end,route=function(base,...) return base(...) end}
 renderer.install(arms,assets,voice,{})
 for _,key in ipairs(arms.ORDER) do
@@ -89,6 +95,7 @@ for _,key in ipairs(arms.ORDER) do
     events.fire({OwnerTable=hero,name=arms.ARMS[key].rows[1][1]})
     renderer.tick()
     assert(animations[id]=="ZC_ZagreusTest",key.." fire")
+    if key=="Sword" then assert(events.fx=="QuickFlashRed","native child effect") end
     game.LoadMap()
     assert(not renderer.state().id and alpha[10]==1 and not objects[id],key.." map cleanup")
     assert(native[first..":FireGraphic"]=="native_FireGraphic",key.." native weapon restored")

@@ -154,6 +154,14 @@ local soundByArm={
  Gun={"ZagreusGunFire","ZagreusGunGrenadeLaunchFire"},
 }
 
+-- Native effects referenced by the source graph and present in Hades II.
+local nativeFx={DoorCloseDust=true,GrenadeBounceSpark=true,GrenadierShadow=true,
+  GunAmmoShell=true,GunGrenade=true,GunGrenadeWarningDecal=true,GunProjectileLight=true,
+  GunWeaponImpact=true,GunWeaponProjectile=true,QuickFlashRed=true,QuickFlashYellow=true,
+  RadialNovaSwordParry=true,ShieldCharge=true,SpearDashSwipe=true,SpearThrustProjectile=true,
+  ZagGrenadeExplosionBase=true}
+function M.isNativeFx(name) return nativeFx[name]==true end
+
 -- Preserve active source hit effects without importing inactive effect catalogs.
 -- The singular Effect is also used by some source projectiles.
 function M.projectileEffects(source,fx)
@@ -201,7 +209,13 @@ function M.install(root, arms)
     -- so their initialization never runs recursively on the puppet.
     M.fxGraph={}
     local function addFx(n)
-        if type(n)~="string" or not n:match("^ZC_") or n:match("^ZC_Zagreus") or M.fxGraph[n] or not anim[n] then return end
+        if type(n)~="string" or M.fxGraph[n] then return end
+        if M.isNativeFx(n) then
+            -- Native effects already have their own animation definitions.
+            M.fxGraph[n]={native=true,children={}}
+            return
+        end
+        if not n:match("^ZC_") or n:match("^ZC_Zagreus") or not anim[n] then return end
         local e=anim[n]
         local node={children={},random=e.Type=="Random",angle=tonumber(e.Angle) or 0,
           ownerAngle=e.AngleFromOwner,marker=e.UseAttachedMarkerLocation,
@@ -209,7 +223,7 @@ function M.install(root, arms)
         M.fxGraph[n]=node
         local function child(v)
             local name=type(v)=="table" and v.Name or v
-            if type(name)=="string" and name:match("^ZC_") and anim[name] then
+            if type(name)=="string" and (M.isNativeFx(name) or (name:match("^ZC_") and anim[name])) then
                 node.children[#node.children+1]=name
                 addFx(name)
             end
