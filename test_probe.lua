@@ -41,6 +41,26 @@ function M.new(slot,renderer,arms,plans)
     end})
     local function tick()
         if state.phase=="done" then return end
+        -- The main hub blocks combat. Use the game's normal exit transition
+        -- to the training hub, and only from the explicitly selected test slot.
+        local hub=game.CurrentHubRoom
+        if state.phase=="waiting" and slot.active() and game.CurrentRun and game.CurrentRun.Hero
+          and hub and hub.Name=="Hub_Main" then
+            if not state.transition then
+                local obstacles=game.MapState and game.MapState.ActiveObstacles or {}
+                for _,o in pairs(obstacles) do
+                    if o.Name=="PreRunExit" and o.ObjectId and not o.BlockedByNarrative
+                      and type(game.DeathAreaSwitchRoom)=="function" and type(game.thread)=="function" then
+                        state.transition=true
+                        log("Entering training hub")
+                        game.thread(game.DeathAreaSwitchRoom,o,{Name="Hub_PreRun",HeroStartPoint=40009,HeroEndPoint=40012})
+                        return
+                    end
+                end
+                waiting("training exit")
+            end
+            return
+        end
         local permitted,reason=allowed()
         if not permitted then
             if state.phase=="waiting" and game.CurrentRun and game.CurrentRun.Hero then waiting(reason) end
