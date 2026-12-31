@@ -105,6 +105,8 @@ for _,key in ipairs(arms.ORDER) do
         assert(w.SwapOnFire==(row[3] or "null"),key.." combo routing")
     end
     if key=="Bow" then
+        assert(overrides.WeaponTorch.ShowManaIndicator==false
+          and overrides.WeaponTorch.SkipManaIndicatorIfZeroManaCost==true,"no native mana indicator")
         local special=overrides.WeaponTorchSpecial
         assert(special.Type=="GUN" and special.ProjectileOffsetStart=="LEFT","bow source type and offset")
         assert(special.NumProjectiles==9 and special.ProjectileAngleOffset==12

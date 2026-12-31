@@ -74,6 +74,10 @@ function M.overlay(previous,native,plan,assets)
                 w.ChargeWeaponStages=nil
                 w.ChargeCancelGraphic="null"
                 w.ChargeStartAnimation="null"
+                -- Native charge presentation can show a blue mana indicator
+                -- even for a zero-cost weapon. Source weapons do not use it.
+                w.ShowManaIndicator=false
+                w.SkipManaIndicatorIfZeroManaCost=true
                 w.FireGraphic="null"
                 w.SwapOnFire=row[3] or "null"
                 -- The native dagger adds an extra backstab on every swing;
