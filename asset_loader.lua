@@ -153,6 +153,40 @@ local soundByArm={
  Fist={"ZagreusFistWhoosh","ZagreusFistBigWhoosh"},
  Gun={"ZagreusGunFire","ZagreusGunGrenadeLaunchFire"},
 }
+
+-- Preserve active source hit effects without importing inactive effect catalogs.
+-- The singular Effect is also used by some source projectiles.
+function M.projectileEffects(source,fx)
+    local allowed={Name=true,IgnoreName=true,Duration=true,DisableMove=true,DisableRotate=true,
+      DisableAttack=true,Active=true,CanAffectInvulnerable=true,Type=true,Modifier=true,
+      Amount=true,Stacks=true,MaxStacks=true,ExtendDurationOnReapply=true,
+      TimeModifierFraction=true,FrontFx=true,BackFx=true,StartFx=true}
+    local function copy(e)
+        local out={}
+        for k,v in pairs(e) do
+            if allowed[k] and (type(v)=="number" or type(v)=="boolean" or type(v)=="string") then
+                if (k=="FrontFx" or k=="BackFx" or k=="StartFx") and type(v)=="string"
+                  and v:match("^ZC_") and not (fx and fx[v]) then
+                    out[k]="null"
+                else out[k]=v end
+            end
+        end
+        return out
+    end
+    local result={}
+    if type(source.Effects)=="table" then
+        result.Effects={}
+        for _,e in ipairs(source.Effects) do
+            if type(e)=="table" and e.Active==true and type(e.Name)=="string" then
+                result.Effects[#result.Effects+1]=copy(e)
+            end
+        end
+    end
+    if type(source.Effect)=="table" and type(source.Effect.Name)=="string" then
+        result.Effect=copy(source.Effect)
+    end
+    return result
+end
 function M.install(root, arms)
     local base=path(root,"build","content","Game")
     local anim={}
@@ -212,6 +246,13 @@ function M.install(root, arms)
                     addFx(pr.Thing.Graphic);addFx(pr.Thing.AttachedAnim)
                 end
                 for _,k in ipairs({"DissipateFx","ReflectFx","ReticleGraphic"}) do addFx(pr[k]) end
+                local function effectFx(e)
+                    if type(e)=="table" then
+                        for _,k in ipairs({"FrontFx","BackFx","StartFx"}) do addFx(e[k]) end
+                    end
+                end
+                effectFx(pr.Effect)
+                for _,e in ipairs(pr.Effects or {}) do if e.Active==true then effectFx(e) end end
             end
         end
     end
@@ -294,7 +335,9 @@ function M.install(root, arms)
       "MinRange","Gravity","SpinRate","NumJumps","JumpSpeedMultiplier","FinalJumpToOwner",
       "ReturnToOwnerAfterInactiveSeconds","CanBeReflected","CanBeProjectileDefenseDestroyed",
       "RequireHitCenter","ObstacleCollisionCheck","ManuallySetTarget","MaxVictimZ",
-      "UseStartLocation","UnpauseResetLocation","MultiDetonate","SilentImpactOnInvulnerable"}
+      "UseStartLocation","UnpauseResetLocation","MultiDetonate","SilentImpactOnInvulnerable",
+      "AffectsEnemies","AffectsFriends","AffectsSelf","SelfImpactVelocityMultiplier",
+      "SetAnimRadialOffset","StartAtMarker","ClearOnAttackEffects"}
     local function projectileId(name)
         return "ZCA_Projectile_"..name:gsub("^ZC_","")
     end
@@ -308,6 +351,7 @@ function M.install(root, arms)
           StartFx="null",DetonateFx="null",EndFx="null",ImpactFx="null",
           DamagedFxStyle="Default",AffectsEnemies=true,
           AffectsFriends=false,AffectsSelf=false}
+        for k,v in pairs(M.projectileEffects(source,M.fxGraph)) do entry[k]=v end
         for _,k in ipairs(fields) do
             local v=source[k]
             if type(v)=="number" or type(v)=="boolean" or

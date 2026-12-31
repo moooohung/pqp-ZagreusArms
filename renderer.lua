@@ -133,6 +133,7 @@ local function spawn(key,hero)
             if base.Sounds then w.Sounds=cleanSounds(base.Sounds) end
             local source=assets.weapons[row[2]]
             if source then
+                for k,v in pairs(data.sourceProperties(source)) do w[k]=v end
                 -- Do not allow native charge stages to reapply Melinoe's projectile,
                 -- graphics or voice. Preserve native control callbacks and boon logic.
                 w.ChargeWeaponStages=nil

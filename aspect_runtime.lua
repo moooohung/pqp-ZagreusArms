@@ -41,6 +41,7 @@ local function changes(arm,assets)
                 ProjectileInterval=0,ProjectileIntervalStart=0,AddOnFire="null",FireFx="null",
                 FireGraphic="null",ChargeStartAnimation="null",ChargeCancelGraphic="null"}
             if custom then
+                for k,v in pairs(arms.sourceProperties(w)) do props[k]=v end
                 -- The source weapon's spread and firing cadence matter as
                 -- much as its projectile's shape (notably the bow special).
                 for _,k in ipairs({"NumProjectiles","ProjectileAngleOffset","ProjectileAngleStartOffset",

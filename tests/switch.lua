@@ -46,6 +46,12 @@ modutil={mod={Path={Wrap=function(name,fn)
 end}}}
 local assets={weapons=weapons,hasAnim=function() return true end,follow={},loop={},
     duration={},fxGraph={},carriers={ZC_SwordParry="TestParry",ZC_SpearWeaponThrowReturn="ReturnShot"},packagesFor=function() return {} end}
+weapons.ZC_BowSplitShot={NumProjectiles=9,ProjectileAngleOffset=12,ProjectileInterval=0.03,
+    ChargeTime=0.1,FireOnRelease=false,FireGraphic="ZC_ZagreusTest",ChargeStartAnimation="ZC_ZagreusCharge"}
+local loader=dofile("asset_loader.lua")
+local fx=loader.projectileEffects({Effects={{Name="OnHitStun",Active=true,Duration=0.5},
+    {Name="Inactive",Active=false,Duration=2}},Effect={Name="Other",Active=true,Duration=0.2}}, {})
+assert(#fx.Effects==1 and fx.Effects[1].Duration==0.5 and fx.Effect.Duration==0.2,"source hit effects")
 local voice={onRoomEnter=function() end,playEmote=function() end,route=function(base,...) return base(...) end}
 renderer.install(arms,assets,voice,{})
 for _,key in ipairs(arms.ORDER) do
@@ -64,6 +70,11 @@ for _,key in ipairs(arms.ORDER) do
         assert(w.Sounds and w.Sounds.ImpactSounds.Organic~="MelHit",key.." native impact sound")
         assert(not next(w.Sounds.FireSounds),key.." native firing sound")
         assert(w.SwapOnFire==(row[3] or "null"),key.." combo routing")
+    end
+    if key=="Bow" then
+        local special=overrides.WeaponTorchSpecial
+        assert(special.NumProjectiles==9 and special.ProjectileAngleOffset==12
+          and special.ProjectileInterval==0.03 and special.FireOnRelease==false,"bow source spread and timing")
     end
     events.charge({OwnerTable=hero,name=arms.ARMS[key].rows[1][1]})
     renderer.tick()
