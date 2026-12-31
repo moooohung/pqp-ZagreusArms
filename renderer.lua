@@ -38,7 +38,54 @@ local function anim(name,phase,duration)
     s.nextAnim=phase=="fire" or phase=="recover"
     if s.nextAnim then s.nextAnim=assets.follow[name] end
 end
+local function restoreFist(state)
+    if not state or not state.heroId then return end
+    if state.fistFinalLock then
+        call(game.SetEffectProperty,{DestinationId=state.heroId,WeaponName="WeaponSuit2",
+          EffectName="ZCA_FistFinalLock",Property="Active",Value=false})
+        state.fistFinalLock=nil
+    end
+    for _,v in ipairs(state.fistEdits or {}) do
+        call(game.SetWeaponProperty,{DestinationId=state.heroId,WeaponName=v.slot,Property=v.property,Value=v.value})
+    end
+    state.fistEdits={};state.fistPending=nil;state.fistResetAt=nil
+end
+local function fistTick()
+    if s.arm~="Fist" or not s.heroId then return end
+    local t=time()
+    if (s.fistResetAt and t>=s.fistResetAt) or
+      (s.combat.punchAt and t-s.combat.punchAt>0.8 and s.combat.lastPhase~="charge") then
+        restoreFist(s)
+    end
+    local n=s.fistPending;s.fistPending=nil
+    if n==3 and type(game.GetWeaponDataValue)=="function" and type(game.SetWeaponProperty)=="function" then
+        -- The next native slot cycles back to Suit. Give its fourth punch
+        -- the source charge duration instead of the slower opening punch.
+        local source=plans.byKey.Fist.punches[4].source
+        s.fistEdits=s.fistEdits or {}
+        for _,property in ipairs({"ChargeTime","ControlWindow","LockTriggerForCharge"}) do
+            local value=source[property]
+            if type(value)=="number" or type(value)=="boolean" then
+                local ok,old=call(game.GetWeaponDataValue,{Id=s.heroId,WeaponName="WeaponSuit",Property=property})
+                if ok and old~=nil and old~=value then
+                    local changed=call(game.SetWeaponProperty,{DestinationId=s.heroId,WeaponName="WeaponSuit",
+                      Property=property,Value=value})
+                    if changed then s.fistEdits[#s.fistEdits+1]={slot="WeaponSuit",property=property,value=old} end
+                end
+            end
+        end
+    elseif n==4 and type(game.SetEffectProperty)=="function" then
+        local ok=call(game.SetEffectProperty,{DestinationId=s.heroId,WeaponName="WeaponSuit2",
+          EffectName="ZCA_FistFinalLock",Property="Active",Value=true})
+        s.fistFinalLock=ok or nil
+    elseif n==5 then
+        -- The fired callback precedes effect processing on some builds.
+        -- Leave the final lock active until the next simulation frames.
+        s.fistResetAt=t+0.05
+    elseif n==1 and (s.fistFinalLock or s.fistEdits) then restoreFist(s) end
+end
 function M.clear()
+    if s.hero and h()==s.hero and s.hero.ObjectId==s.heroId then restoreFist(s) end
     pending=nil;fxQueue={}
     if spearState and spearState.marker then call(game.Destroy,{Id=spearState.marker}) end
     spearState=nil
@@ -161,6 +208,7 @@ function M.tick()
     end
     if not s.id then return end
     syncNative()
+    fistTick()
     local wall=(os and os.time and os.time() or 0)
     local resumed=s.lastWall and wall-s.lastWall>=2
     s.lastWall=wall
@@ -311,6 +359,10 @@ local function event(args,phase)
     if key~=s.arm then return end
     local profile,w,sourceName=combat.step(plans.byKey[s.arm],s.combat,args.name,phase,time())
     local r=profile and profile.row
+    if phase=="fire" and s.arm=="Fist" and s.combat.punch and
+      (args.name=="WeaponSuit" or args.name=="WeaponSuit2" or args.name=="WeaponSuitDouble") then
+        s.fistPending=s.combat.punch
+    end
     if phase=="fire" and s.arm=="Spear" and args.name=="WeaponStaffBall" then
         if spearState and spearState.x and spearState.y then
             local state=spearState

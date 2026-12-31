@@ -68,8 +68,8 @@ assets.projectiles={test={}}
 for _,key in ipairs(arms.ORDER) do
     for _,row in ipairs(arms.ARMS[key].rows) do weapons[row[2]].Projectile="test" end
 end
-weapons.ZC_FistWeapon4={FireGraphic="Fist4"}
-weapons.ZC_FistWeapon5={FireGraphic="Fist5"}
+weapons.ZC_FistWeapon4={FireGraphic="Fist4",ChargeTime=0.08,ControlWindow=0.3}
+weapons.ZC_FistWeapon5={FireGraphic="Fist5",ChargeTime=0.08,ControlWindow=0.3}
 local combat=dofile("combat_model.lua")
 local adapter=dofile("native_adapter.lua")
 weapons.ZC_SwordWeapon.Effects={
@@ -153,6 +153,22 @@ fraction=1;renderer.tick();renderer.tick()
 assert(#emitted==2 and emitted[2]=="ZC_TestFull","full charge effect once")
 events.cancel({OwnerTable=hero})
 game.CreateAnimation=create;game.LoadMap()
+-- Native slots repeat after three hits; the source has five punches.
+traits={ZagreusFistAspect=true}
+native["WeaponSuit:ChargeTime"]=0.16
+local finalLock=false
+game.SetEffectProperty=function(a) if a.EffectName=="ZCA_FistFinalLock" then finalLock=a.Value end end
+renderer.tick()
+for i,slot in ipairs({"WeaponSuit","WeaponSuit2","WeaponSuitDouble","WeaponSuit","WeaponSuit2"}) do
+    clock=clock+0.16
+    events.fire({OwnerTable=hero,name=slot})
+    renderer.tick()
+    if i==3 then assert(native["WeaponSuit:ChargeTime"]==0.08,"fourth punch charge") end
+    if i==4 then assert(finalLock,"fifth punch lock armed") end
+end
+clock=clock+0.06;renderer.tick()
+assert(native["WeaponSuit:ChargeTime"]==0.16 and not finalLock,"fist sequence restored")
+game.LoadMap()
 traits={ZagreusSpearAspect=true}
 renderer.tick()
 events.projectileDeath({AttackerTable={},name="ZCA_Projectile_SpearWeaponThrow",LocationX=40,LocationY=30})

@@ -23,6 +23,22 @@ function M.injectLocks(data,native,arms,weapons,combat)
             local entry=entries[slot]
             if entry and source then
                 local locks=combat.locks(source,slot)
+                -- The retail game has three usable fist combo slots. The
+                -- fifth source punch has a longer final lock; keep that lock
+                -- inactive until the runtime reaches the fifth punch.
+                if slot=="WeaponSuit2" then
+                    local final=weapons.ZC_FistWeapon5
+                    for _,e in ipairs(final and final.Effects or {}) do
+                        if e.Name=="FistDisable5" and combat.isLock(e) then
+                            local lock={Name="ZCA_FistFinalLock",Active=false}
+                            for _,k in ipairs({"Duration","DurationFrames","DisableMove","DisableRotate",
+                              "DisableAttack","RequestTriggerLock","Cancelable"}) do
+                                if e[k]~=nil then lock[k]=e[k] end
+                            end
+                            locks[#locks+1]=lock
+                        end
+                    end
+                end
                 if #locks>0 then
                     local old=entry.Effects or inherited(slot,{}) or {}
                     local list,seen={},{}
