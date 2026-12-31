@@ -10,8 +10,9 @@ function M.new(slot,renderer,arms,plans)
         local hub=game.CurrentHubRoom
         if not slot.active() then return false,"profile" end
         if not run or not run.Hero then return false,"run" end
-        if run.Hero.IsDead or run.Hero.PolymorphType then return false,"hero" end
         if not hub or (hub.Name~="Hub_Main" and hub.Name~="Hub_PreRun") then return false,"hub" end
+        if run.Hero.PolymorphType or (run.Hero.IsDead and not (hub.Name=="Hub_PreRun" and hub.AllowEnemyAIActive))
+          then return false,"hero" end
         return true
     end
     local function waiting(reason)
