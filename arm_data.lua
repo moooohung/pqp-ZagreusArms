@@ -74,12 +74,16 @@ function M.sourceProperties(source)
       "LockTriggerForCharge","CancelChargeOnRelease","ChargeCancelMovement","ControlWindow",
       "ForceReleaseOnSwap","AutoLock","AutoLockRange","AutoLockArcDistance","BarrelLength",
       "SelfVelocity","SelfVelocityCap","RootOwnerWhileFiring","BlockMoveInput","CancelMovement",
-      "LockTrigger","CancelChargeOnControlRemoved","UseTargetAngle"}
+      "LockTrigger","CancelChargeOnControlRemoved","UseTargetAngle","ShowFreeAimLine",
+      "AcceptTriggerLockRequests","CanCancelDisables"}
     for _,k in ipairs(fields) do
         local v=source[k]
         if type(v)=="number" or type(v)=="boolean" then p[k]=v end
     end
     if type(source.ProjectileOffsetStart)=="string" then p.ProjectileOffsetStart=source.ProjectileOffsetStart end
+    -- Only use aim-line animations present in the native game.
+    local aim={AuraAimLine=true,AuraAimLineNoMovement=true,AuraAimLineShield=true}
+    if aim[source.AimLineAnimation] then p.AimLineAnimation=source.AimLineAnimation end
     if source.ChargeTime==nil and type(source.ChargeTimeFrames)=="number" then
         p.ChargeTime=source.ChargeTimeFrames/60
     end

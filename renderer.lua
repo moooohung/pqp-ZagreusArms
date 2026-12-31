@@ -209,6 +209,26 @@ function M.tick()
     local dx,dy=loc.X-(s.x or loc.X),loc.Y-(s.y or loc.Y)
     moving=moving or dx*dx+dy*dy>1
     s.x=loc.X;s.y=loc.Y
+    -- Charge thresholds are read from the active native weapon. Emit each
+    -- source effect once per charge, not on every simulation tick.
+    if s.chargeFx and type(game.GetWeaponChargeFraction)=="function" then
+        local c=s.chargeFx
+        local ok,fraction=call(game.GetWeaponChargeFraction,{Name=c.slot})
+        if ok and type(fraction)=="number" then
+            if not c.minDone and fraction>=c.minimum then
+                c.minDone=true
+                if c.min and assets.fxGraph[c.min] then
+                    fxQueue[#fxQueue+1]={id=s.id,name=c.min,angle=s.angle}
+                end
+            end
+            if not c.fullDone and fraction>=1 then
+                c.fullDone=true
+                if c.full and assets.fxGraph[c.full] then
+                    fxQueue[#fxQueue+1]={id=s.id,name=c.full,angle=s.angle}
+                end
+            end
+        end
+    end
     -- Spawn effects outside the native weapon callback, after the puppet has moved.
     local function emit(name,angle,seen)
         local node=assets.fxGraph[name]
@@ -330,10 +350,17 @@ local function event(args,phase)
         end
     end
     if phase=="fire" then
+        s.chargeFx=nil
         queueFx(w.FireFx);queueFx(w.FireFx2)
         local projectile=assets.projectiles and assets.projectiles[w.Projectile]
         if projectile then queueFx(projectile.StartFx2) end
-    else queueFx(w.ChargeStartFx);queueFx(w.ChargeFx) end
+    else
+        queueFx(w.ChargeStartFx);queueFx(w.ChargeFx)
+        if not s.chargeFx or s.chargeFx.slot~=args.name then
+            s.chargeFx={slot=args.name,minimum=tonumber(w.MinChargeToFire) or 0,
+              min=w.MinChargeStartFx,full=w.ChargeFinishFx}
+        end
+    end
     local name=phase=="charge" and w.ChargeStartAnimation or w.FireGraphic
     if name and name~="null" then
         local duration
@@ -436,6 +463,7 @@ function M.install(arms,assetModule,voiceModule,mod,compiled,combatModule,adapte
         if args and args.OwnerTable==h() then
             -- The engine also reports charge cancellation after a successful fire.
             -- Never erase a queued fire or its recovery in that case.
+            s.chargeFx=nil
             if pending and pending.phase=="charge" then pending=nil end
             if s.combat then combat.cancel(s.combat) end
             if s.phase=="charge" and not (pending and pending.phase=="fire") then s.untilTime=0 end

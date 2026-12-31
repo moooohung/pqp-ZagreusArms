@@ -108,7 +108,7 @@ function M.overlay(previous,native,plan,assets)
                 w.FireSounds={}
                 w.FireSound=nil
                 w.RepeatFireSound=nil
-                w.ChargeFx="null";w.ChargeStartFx="null"
+                w.ChargeFx="null";w.ChargeStartFx="null";w.MinChargeStartFx="null";w.ChargeFinishFx="null"
                 w.Projectile=profile.carrier
                 -- Native charge stages spend mana and change projectiles after
                 -- the initial override. Keep only stages actually in the source.

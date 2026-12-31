@@ -50,6 +50,11 @@ local assets={weapons=weapons,hasAnim=function() return true end,follow={},loop=
 weapons.ZC_BowSplitShot={Type="GUN",ProjectileOffsetStart="LEFT",NumProjectiles=9,ProjectileAngleOffset=12,ProjectileInterval=0.03,
     ChargeTime=0.1,FireOnRelease=false,FireGraphic="ZC_ZagreusTest",ChargeStartAnimation="ZC_ZagreusCharge"}
 weapons.ZC_GunGrenadeToss={ChargeTime=0.1,FireOnRelease=true,ClipSize=1,ReloadTime=1.5}
+local aim=arms.sourceProperties({ShowFreeAimLine=true,AimLineAnimation="AuraAimLineNoMovement",
+    MinChargeToFire=0.2,AcceptTriggerLockRequests=false})
+assert(aim.ShowFreeAimLine and aim.AimLineAnimation=="AuraAimLineNoMovement"
+  and aim.MinChargeToFire==0.2 and aim.AcceptTriggerLockRequests==false,"native aim and charge properties")
+assert(arms.sourceProperties({AimLineAnimation="Unknown"}).AimLineAnimation==nil,"unknown aim assets excluded")
 local loader=dofile("asset_loader.lua")
 assert(loader.isNativeFx("QuickFlashRed") and loader.isNativeFx("RadialNovaSwordParry")
   and not loader.isNativeFx("not-an-animation"),"native effect allowlist")
@@ -121,6 +126,27 @@ for _,key in ipairs(arms.ORDER) do
     assert(not renderer.state().id and alpha[10]==1 and not objects[id],key.." map cleanup")
     assert(native[first..":FireGraphic"]=="native_FireGraphic",key.." native weapon restored")
 end
+-- Source charge effects fire at their thresholds, once per charge.
+traits={ZagreusSwordAspect=true}
+weapons.ZC_SwordWeapon.MinChargeToFire=0.2
+weapons.ZC_SwordWeapon.MinChargeStartFx="ZC_TestMin"
+weapons.ZC_SwordWeapon.ChargeFinishFx="ZC_TestFull"
+assets.fxGraph.ZC_TestMin={native=true,children={}}
+assets.fxGraph.ZC_TestFull={native=true,children={}}
+local fraction,emitted=0,{}
+game.GetWeaponChargeFraction=function() return fraction end
+local create=game.CreateAnimation
+game.CreateAnimation=function(a) emitted[#emitted+1]=a.Name end
+renderer.tick()
+events.charge({OwnerTable=hero,name="WeaponDagger"})
+renderer.tick()
+assert(#emitted==0,"no premature charge effect")
+fraction=0.2;renderer.tick();renderer.tick()
+assert(#emitted==1 and emitted[1]=="ZC_TestMin","minimum charge effect once")
+fraction=1;renderer.tick();renderer.tick()
+assert(#emitted==2 and emitted[2]=="ZC_TestFull","full charge effect once")
+events.cancel({OwnerTable=hero})
+game.CreateAnimation=create;game.LoadMap()
 traits={ZagreusSpearAspect=true}
 renderer.tick()
 events.projectileDeath({AttackerTable={},name="ZCA_Projectile_SpearWeaponThrow",LocationX=40,LocationY=30})

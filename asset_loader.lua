@@ -261,7 +261,7 @@ function M.install(root, arms, combat, adapter)
             local w=assert(M.weapons[row[2]],"Missing source weapon "..row[2])
             rootAnim(w.ChargeStartAnimation);rootAnim(w.FireGraphic);rootAnim(w.ChargeCancelGraphic)
             addFx(w.FireFx);addFx(w.FireFx2);addFx(w.ChargeFx)
-            addFx(w.ChargeStartFx);addFx(w.ChargeFinishFx)
+            addFx(w.ChargeStartFx);addFx(w.MinChargeStartFx);addFx(w.ChargeFinishFx)
             rootAnim(w.FireFx);rootAnim(w.FireFx2)
             local pr=M.projectiles[w.Projectile]
             if pr then
