@@ -8,8 +8,17 @@ function M.new(slot,renderer,arms,plans)
     local function allowed()
         local run=game.CurrentRun
         local hub=game.CurrentHubRoom
-        return slot.active() and run and run.Hero and not run.Hero.IsDead and not run.Hero.PolymorphType
-          and hub and (hub.Name=="Hub_Main" or hub.Name=="Hub_PreRun")
+        if not slot.active() then return false,"profile" end
+        if not run or not run.Hero then return false,"run" end
+        if run.Hero.IsDead or run.Hero.PolymorphType then return false,"hero" end
+        if not hub or (hub.Name~="Hub_Main" and hub.Name~="Hub_PreRun") then return false,"hub" end
+        return true
+    end
+    local function waiting(reason)
+        if state.waitReason~=reason then
+            state.waitReason=reason
+            log("Waiting: "..reason)
+        end
     end
     local function restore()
         if not allowed() or game.CurrentRun~=state.run or game.CurrentRun.Hero~=state.hero then
@@ -32,7 +41,9 @@ function M.new(slot,renderer,arms,plans)
     end})
     local function tick()
         if state.phase=="done" then return end
-        if not allowed() then
+        local permitted,reason=allowed()
+        if not permitted then
+            if state.phase=="waiting" and game.CurrentRun and game.CurrentRun.Hero then waiting(reason) end
             if state.phase~="waiting" then
                 log("Stopped: test profile or room changed");state.phase="done"
             end
@@ -42,11 +53,11 @@ function M.new(slot,renderer,arms,plans)
             local run=game.CurrentRun
             local hero=run.Hero
             local weapon=game.GetEquippedWeapon()
-            if not weapon or not game.WeaponData[weapon] or not game.TraitSetData
-              or not game.TraitSetData.Aspects then return end
+            if not weapon or not game.WeaponData[weapon] then waiting("weapon");return end
+            if not game.TraitSetData or not game.TraitSetData.Aspects then waiting("aspects");return end
             local valid=false
             for _,key in ipairs(arms.ORDER) do if arms.ARMS[key].weapon==weapon then valid=true end end
-            if not valid then return end
+            if not valid then waiting("unsupported weapon "..tostring(weapon));return end
             state.run=run;state.hero=hero;state.originalWeapon=weapon
             state.originalTraits={};state.added={}
             for _,t in ipairs(hero.Traits or {}) do
@@ -102,7 +113,12 @@ function M.new(slot,renderer,arms,plans)
             state.index=state.index+1;state.phase="equip";state.at=now()+0.5
         end
     end
+    log("Armed for profile 4")
+    local nextPoll=0
     return function()
+        local t=now()
+        if t<nextPoll then return end
+        nextPoll=t+0.25
         local ok,why=pcall(tick)
         if not ok then
             log("Error: "..tostring(why))
