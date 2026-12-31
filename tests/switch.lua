@@ -152,4 +152,23 @@ assert(game.GameState.WorldUpgrades.WorldUpgradeWeaponUpgradeSystem)
 game.GameState.Resources.OreFSilver=900
 slot.grant()
 assert(game.GameState.Resources.OreFSilver==900,"grant only once")
+-- Exercise aspect registration, including the source-property conversion path.
+game.ScreenData={WeaponUpgradeScreen={DisplayOrder={}},WeaponShop={ItemCategories={}}}
+game.TraitData={};game.WeaponShopItemData={};game.TraitSetData={}
+assets.nativeWeapons={};assets.projectiles={test={}}
+for _,key in ipairs(arms.ORDER) do
+    local arm=arms.ARMS[key]
+    game.WeaponData[arm.weapon].GrannyModel="TestModel"
+    game.ScreenData.WeaponUpgradeScreen.DisplayOrder[arm.weapon]={}
+    table.insert(game.ScreenData.WeaponShop.ItemCategories,{WeaponName=arm.weapon})
+    for _,row in ipairs(arm.rows) do
+        weapons[row[2]].Projectile="test"
+        assets.carriers[row[2]]="test"
+    end
+end
+local aspects=dofile("aspect_runtime.lua")
+aspects.register(arms,assets)
+assert(game.TraitData.ZagreusBowAspect.PropertyChanges[2].WeaponProperties.NumProjectiles==9,
+    "registered bow spread")
+assert(game.TraitData.ZagreusGunAspect,"all aspects registered")
 print("PASS: six arms, charge/fire, preview close/restore, map, polymorph, native aspects")

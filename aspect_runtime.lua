@@ -6,7 +6,7 @@ local function append(t,v)
 end
 local geometry={ArcStart=true,ArcEnd=true,Speed=true,Range=true,Fuse=true,CheckUnitImpact=true,
     UseRadialImpact=true,StartDelay=true,AttachToOwner=true,DamageRadius=true,BlastDuration=true,BlastSpeed=true}
-local function changes(arm,assets)
+local function changes(arm,assets,arms)
     local out={}
     for _,r in ipairs(arm.rows) do
         local slot,source,nextSlot=r[1],r[2],r[3]
@@ -164,7 +164,7 @@ function M.register(arms,assets)
           AddOutgoingDamageModifiers={ValidWeapons=(game.WeaponSets and game.WeaponSets.HeroPrimarySecondaryWeapons) or {arm.weapon},
             ValidWeaponMultiplier={BaseValue=1,SourceIsMultiplier=true},ReportValues={ReportedDamageBonus="ValidWeaponMultiplier"}},
           ExtractValues={{Key="ReportedDamageBonus",ExtractAs="DamageBonus",Format="PercentDelta"}},
-          PropertyChanges=changes(arm,assets)}
+          PropertyChanges=changes(arm,assets,arms)}
         game.TraitData[id]=trait
         if game.TraitSetData and game.TraitSetData.Aspects then game.TraitSetData.Aspects[id]=trait end
         game.WeaponShopItemData[id]={Name=id,WeaponName=arm.weapon,HideAfterPurchased=true,IconScale=0.8,UnlockTextId="WeaponShopAspectUnlock",SkipAutoEquip=true,Cost={OreFSilver=1},
