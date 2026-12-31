@@ -38,6 +38,6 @@ input timing, collision, visuals, or audio. Use a disposable test save.
 
 ## License
 
-The code in this repository is available under the [MIT License](LICENSE).
+The code in this repository is available under the [GNU General Public License v3.0](LICENSE).
 The license does not cover Hades or Hades II assets, which belong to Supergiant
 Games and are not part of this repository.
