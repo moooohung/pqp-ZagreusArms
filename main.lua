@@ -46,7 +46,7 @@ mods.on_all_mods_loaded(function()
         local probe
         if config.combatProbe==true then
             probe=import "test_probe.lua"
-            probe=probe.new(testSlot,renderer,arms,plans)
+            probe=probe.new(testSlot,renderer,arms,plans,config)
         end
         -- The ImGui draw callback stops when the game window is unfocused.
         -- Run after the game's simulation update instead, as ZagCoop does.

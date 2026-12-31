@@ -1,7 +1,8 @@
 -- Opt-in in-game diagnostics. Never runs outside the designated test profile
 -- and the two Crossroads rooms. Direct fire checks do not test input charging.
 local M={}
-function M.new(slot,renderer,arms,plans)
+function M.new(slot,renderer,arms,plans,options)
+    options=options or {}
     local state={phase="waiting",index=1,events={},results={}}
     local function log(text) rom.log.info("[pqp-ZagreusArms probe] "..text) end
     local function now() return game.GetTime({}) end
@@ -36,7 +37,15 @@ function M.new(slot,renderer,arms,plans)
         state.phase="done"
         log("Finished; direct fire results: "..table.concat(state.results,", "))
     end
+    if type(game.OnWeaponCharging)=="function" then game.OnWeaponCharging({function(args)
+        if state.phase=="input" and args and args.OwnerTable==state.hero and not state.inputCharge then
+            state.inputCharge=true;log("Input charge: "..tostring(args.name))
+        end
+    end}) end
     game.OnWeaponFired({function(args)
+        if state.phase=="input" and args and args.OwnerTable==state.hero then
+            state.inputFired=true;log("Input fire: "..tostring(args.name))
+        end
         if state.phase=="firing" and args and type(args.name)=="string" and args.OwnerTable==state.hero then
             state.events[args.name]=(state.events[args.name] or 0)+1
         end
@@ -94,8 +103,27 @@ function M.new(slot,renderer,arms,plans)
             state.phase="done";log("Stopped: run changed");return
         end
         if now()<state.at then return end
+        if state.phase=="input" then
+            log("Input trial ended: charge="..tostring(state.inputCharge==true)..", fire="..tostring(state.inputFired==true))
+            restore();return
+        end
         local key=arms.ORDER[state.index]
-        if not key then restore();return end
+        if not key then
+            if options.inputProbe==true and not state.inputStarted then
+                state.inputStarted=true
+                local arm=arms.ARMS.Bow
+                local id=arms.id("Bow")
+                game.EquipPlayerWeapon(game.WeaponData[arm.weapon],{SkipPresentation=true,LoadPackages=true})
+                local trait=game.AddTraitToHero({TraitName=id,Rarity="Common",SkipNewTraitHighlight=true,
+                  SkipUIUpdate=true,SkipQuestStatusCheck=true})
+                assert(trait or game.HeroHasTrait(id),"Could not equip input trial")
+                state.added[#state.added+1]=id
+                game.UpdateHeroTraitDictionary()
+                state.phase="input";state.at=now()+90
+                log("Input trial ready: Bow, 90 seconds")
+            else restore() end
+            return
+        end
         local arm=arms.ARMS[key]
         if state.phase=="equip" then
             local id=arms.id(key)
