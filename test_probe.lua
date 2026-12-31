@@ -45,7 +45,13 @@ function M.new(slot,renderer,arms,plans,options)
     game.OnWeaponFired({function(args)
         if state.phase=="input" and args and type(args.name)=="string" and args.OwnerTable==state.hero then
             state.inputFired[args.name]=(state.inputFired[args.name] or 0)+1
-            log("Input fire: "..tostring(args.name))
+            state.inputEventCount=state.inputEventCount+1
+            if state.inputEventCount<=8 then
+                local t=now()
+                local gap=state.lastInputFire and string.format("%.4f",t-state.lastInputFire) or "first"
+                state.lastInputFire=t
+                log("Input fire: "..tostring(args.name)..", gap="..gap)
+            end
         end
         if state.phase=="firing" and args and type(args.name)=="string" and args.OwnerTable==state.hero then
             state.events[args.name]=(state.events[args.name] or 0)+1
@@ -60,9 +66,16 @@ function M.new(slot,renderer,arms,plans,options)
         assert(trait or game.HeroHasTrait(id),"Could not equip input trial")
         state.added[#state.added+1]=id
         game.UpdateHeroTraitDictionary()
-        state.inputCharge=false;state.inputFired={}
+        state.inputCharge=false;state.inputFired={};state.inputEventCount=0;state.lastInputFire=nil
         state.phase="input";state.at=now()+15
         log("Input trial ready: "..key)
+        local values={}
+        for _,property in ipairs({"ChargeTime","MinChargeToFire","FireOnRelease","LockTrigger",
+          "LockTriggerForCharge","Cooldown","ClipSize","SwapOnFire"}) do
+            local ok,value=pcall(game.GetWeaponDataValue,{Id=state.hero.ObjectId,WeaponName=arm.weapon,Property=property})
+            values[#values+1]=property.."="..(ok and tostring(value) or "unavailable")
+        end
+        log("Native input properties: "..key.." "..table.concat(values,", "))
     end
     local function tick()
         if state.phase=="done" then return end
