@@ -245,16 +245,19 @@ function game.ZA_OmegaCharge(trigger,weapon,args)
     end
     if move.mark then
         game.SessionMapState.ZA_BowArrows=game.GetWeaponDataValue({Id=hero(),WeaponName=weapon.Name,Property="NumProjectiles"})
-        mark(move)
     end
-    if #stages==1 and move.fx then
+    -- A tap shows nothing: only a hold long enough to count as the charge does.
+    if #stages==1 and (move.fx or move.mark) then
         game.thread(function()
             local name=weapon.Name.."OmegaFx"
             if game.HasWaitUntil(name) then return end
             game.NotifyOnWeaponCharge({Id=hero(),Notify=name,WeaponName=weapon.Name,ChargeFraction=0,Comparison="<=",
                 Timeout=game.GetHideChargeDuration(weapon)})
             game.waitUntil(name)
-            if game._eventTimeoutRecord[name] then show(move.fx) end
+            if game._eventTimeoutRecord[name] then
+                show(move.fx)
+                if move.mark then mark(move) end
+            end
         end)
     end
     return game.DoWeaponCharge(trigger,weapon,args)

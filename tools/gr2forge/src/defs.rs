@@ -625,6 +625,12 @@ pub fn build(
             if slot == "WeaponStaffBall" {
                 props.extend(SPEAR_THROW.iter().map(|&(k, v)| (k, Value::Text(v.into()))));
             }
+            // Her spin fires itself at full charge, which would cut its stages short; a dash drops them.
+            if slot == "WeaponStaffSwing5" {
+                for key in ["ForceMaxChargeRelease", "AllowExternalForceReleaseIfAnyCharged"] {
+                    props.insert(key, Value::Bare("false".into()));
+                }
+            }
             if slot == "WeaponLobSpecial" {
                 for &(k, v) in STANDING_BLINK {
                     props.insert(k, parse(&format!("{{ V = {v} }}"))?.get("V").context("value")?.clone());

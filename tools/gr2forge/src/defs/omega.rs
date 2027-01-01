@@ -98,7 +98,14 @@ const OMEGAS: &[Omega] = &[
                 drop: AREA_DROP,
                 thing: "Graphic = \"ZM_SpearOmegaTravel|ZM_SpearSpin\" AttachedAnim = \"null\" OffsetZ = 70",
             },
-            Record { name: "ZA_SpearOmegaThrow", base: "ZA_SpearWeaponThrow", set: "", drop: &[], thing: "" },
+            // It plants where it first strikes, so that the whirl is around the foe.
+            Record {
+                name: "ZA_SpearOmegaThrow",
+                base: "ZA_SpearWeaponThrow",
+                set: "UnlimitedUnitPenetration = false NumPenetrations = 0",
+                drop: &[],
+                thing: "",
+            },
             Record {
                 name: "ZA_SpearOmegaWhirl",
                 base: AREA,
