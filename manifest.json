@@ -2,9 +2,9 @@
   "name": "ZagreusArms",
   "version_number": "2.0.0",
   "website_url": "https://github.com/moooohung/pqp-ZagreusArms",
-  "description": "Adds the 6 Infernal Arms of Hades I (Stygius, Varatha, Aegis, Coronacht, Malphon, Exagryph) as weapon aspects for Melinoe, with 3D models and motions.",
+  "description": "Melinoë wields all six Infernal Arms of Hades I as weapon aspects in Hades II, with custom 3D models, motions, effects, and altar icons.",
   "dependencies": [
-    "Hell2Modding-Hell2Modding-1.0.112",
+    "Hell2Modding-Hell2Modding-1.0.125",
     "LuaENVY-ENVY-1.2.1",
     "SGG_Modding-Chalk-2.1.2",
     "SGG_Modding-ModUtil-4.0.1",
