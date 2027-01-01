@@ -259,11 +259,16 @@ fn main() -> Result<()> {
             let gr2 = content.join("GR2/_Optimized");
             let table = anims::load_clips(&clips)?;
             let mel_motions = Some(style.melinoe.join("motions"));
+            let omega_for = |arm: &str| {
+                defs::omega::is_final(&style, arm)
+                    .then(|| style.melinoe.join("omega/motions").join(arm.to_lowercase()))
+            };
             let motions_sjson = out.join(format!("Hell2Modding-SJSON/Animations/ZA_Motions.{guid}.sjson"));
             let n_anims = anims::write_motions_sjson(
                 &table,
                 &motions,
                 mel_motions.as_deref(),
+                &omega_for,
                 arms.as_deref(),
                 &motions_sjson,
             )?;
@@ -275,7 +280,8 @@ fn main() -> Result<()> {
                 {
                     continue;
                 }
-                let resolved = anims::resolve_motions(&table, spec.key, &motions, mel_motions.as_deref());
+                let omega_dir = omega_for(spec.key);
+                let resolved = anims::resolve_motions(&table, spec.key, &motions, mel_motions.as_deref(), omega_dir.as_deref());
                 if resolved.is_empty() {
                     continue;
                 }

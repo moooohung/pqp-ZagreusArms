@@ -369,17 +369,18 @@ local function twice(trait,arms)
     for _,arm in ipairs(arms) do
         for _,move in ipairs(arm.omega or {}) do add(move.weapon and own or staged,move.weapon or move.slot) end
     end
-    if #own==0 then return end
-    for _,change in ipairs(trait.PropertyChanges) do
+    if #own==0 or not trait then return end
+    for _,change in ipairs(trait.PropertyChanges or {}) do
         -- It doubles her staff's own Omega for good; the spin in its place is free until the last stage.
         if game.Contains(change.WeaponNames or {},"WeaponStaffSwing5") then
             change.FalseTraitNames=change.FalseTraitNames or {}
             add(change.FalseTraitNames,"ZagreusSpearAspect")
         end
     end
+    trait.PropertyChanges=trait.PropertyChanges or {}
     trait.PropertyChanges[#trait.PropertyChanges+1]={WeaponNames=own,ExcludeLinked=true,
         WeaponProperties={NumProjectileWaves=2,ProjectileWaveInterval=GAP}}
-    for _,change in ipairs(trait.ChargeStageModifiersArray) do
+    for _,change in ipairs(trait.ChargeStageModifiersArray or {}) do
         -- Only the coat's own missiles give a kept stage back later.
         if change.AddProperty and change.AddProperty.DeferRevert then
             change.FalseTraitNames=change.FalseTraitNames or {}
@@ -393,6 +394,7 @@ function M.register(arms,mod)
     for _,arm in ipairs(arms) do
         local id="Zagreus"..arm.key.."Aspect"
         local aspect=game.TraitData[id]
+        aspect.CustomExDefinitions=aspect.CustomExDefinitions or {}
         for _,move in ipairs(arm.omega or {}) do
             move.aspect=id
             if move.weapon then
@@ -433,6 +435,20 @@ function M.register(arms,mod)
         -- The card that slows time names the weapons it knows one by one.
         if charge and charge.FunctionName=="CheckWeaponCastChannelSlow" then
             for name in pairs(moves) do add(charge.ValidWeapons,name) end
+        end
+    end
+    if game.WeaponData.WeaponBlink then
+        game.WeaponData.WeaponBlink.OnFiredFunctionNames=game.WeaponData.WeaponBlink.OnFiredFunctionNames or {}
+        add(game.WeaponData.WeaponBlink.OnFiredFunctionNames,"ZA_OmegaDashCancel")
+        function game.ZA_OmegaDashCancel()
+            local me=hero()
+            for name,move in pairs(moves) do
+                if game.HeroHasTrait(move.aspect) and game.GetWeaponChargeFraction({Name=name})>0 then
+                    game.FrameState[name.."PostFireFail"]=true
+                    game.RunWeaponMethod({Id=me,Weapon=name,Method="cancelCharge"})
+                    game.RunWeaponMethod({Id=me,Weapon=name,Method="ForceControlRelease"})
+                end
+            end
         end
     end
     modutil.mod.Path.Wrap("ManaChargeCompletePresentation",function(base,weapon,...)

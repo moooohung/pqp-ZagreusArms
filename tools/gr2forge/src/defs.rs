@@ -3,7 +3,7 @@
 //! Every arm keeps the Hades II weapon slots, so boons and hammers still apply. A source weapon
 //! without a slot becomes an extra weapon named `ZA_<source>`.
 
-mod omega;
+pub mod omega;
 
 use crate::Style;
 use crate::sjson::{Value, parse};
@@ -93,7 +93,7 @@ fn upgrade_screen(key: &str) -> Option<(&'static str, f32, f32, f32)> {
         "Spear" => Some(("WeaponStaffFloatingIdleVertical", 0.72, 0.0, 119.0)),
         "Bow" => Some(("WeaponTorchFloatingIdleVertical", 0.73, 0.0, 184.0)),
         "Fist" => Some(("WeaponSuitFloatingIdleVertical", 1.75, -20.0, 100.0)),
-        "Gun" => Some(("WeaponLobFloatingIdleVertical", 0.57, -4.0, 157.0)),
+        "Gun" => Some(("WeaponLobFloatingIdleVertical", 1.03, -4.0, 185.0)),
         _ => None,
     }
 }

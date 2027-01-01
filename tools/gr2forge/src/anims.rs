@@ -84,24 +84,71 @@ pub fn resolve_motions(
     arm: &str,
     orig_motions: &Path,
     melinoe_motions: Option<&Path>,
+    omega_motions: Option<&Path>,
 ) -> Vec<ResolvedMotion> {
     let Some(clips) = table.get(arm) else { return Vec::new() };
     let mut out = Vec::new();
+    let mut seen = BTreeSet::new();
     for clip in clips.keys() {
         let fname = format!("ZA_{clip}.json");
         if let Some(mdir) = melinoe_motions {
             let p = mdir.join(&fname);
             if p.exists() {
+                seen.insert(clip.clone());
                 out.push(ResolvedMotion { clip: clip.clone(), path: p, from_melinoe: true });
                 continue;
             }
         }
         let p = orig_motions.join(&fname);
         if p.exists() {
+            seen.insert(clip.clone());
             out.push(ResolvedMotion { clip: clip.clone(), path: p, from_melinoe: false });
         }
     }
+    if let Some(dir) = omega_motions
+        && let Ok(entries) = std::fs::read_dir(dir)
+    {
+        let mut extra: Vec<(String, PathBuf)> = entries
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|e| e == "json"))
+            .filter_map(|p| {
+                let stem = p.file_stem()?.to_str()?;
+                let clip = stem.strip_prefix("ZA_")?.to_owned();
+                (!seen.contains(&clip)).then_some((clip, p))
+            })
+            .collect();
+        extra.sort_by(|a, b| a.0.cmp(&b.0));
+        for (clip, path) in extra {
+            out.push(ResolvedMotion { clip, path, from_melinoe: true });
+        }
+    }
     out
+}
+
+fn omega_spec(clip: &str, ready: &BTreeSet<String>) -> ClipSpec {
+    let chain = if let Some(prefix) = clip.strip_suffix("Start") {
+        let hold = format!("{prefix}Hold");
+        ready.contains(&hold).then_some(hold)
+    } else if clip == "ZagreusFistOmegaSpecialPull" {
+        Some("ZagreusFistAerialUpperCut_Fire".into())
+    } else if clip == "ZagreusGunOmegaAttackFire" {
+        Some("ZagreusGunIdleLoop".into())
+    } else {
+        None
+    };
+    ClipSpec {
+        loop_: false,
+        is_loop: clip.ends_with("Hold"),
+        chain,
+        cancel: false,
+        no_interact: true,
+        no_rotate: false,
+        restart: false,
+        move_speed: None,
+        fixed_time: false,
+        events: Vec::new(),
+    }
 }
 
 fn json_num_to_sjson(v: &serde_json::Value) -> Option<Sjson> {
@@ -158,6 +205,7 @@ pub fn write_motions_sjson(
     table: &ClipTable,
     orig_motions: &Path,
     melinoe_motions: Option<&Path>,
+    omega_for: &dyn Fn(&str) -> Option<PathBuf>,
     only_arms: Option<&[String]>,
     out_path: &Path,
 ) -> Result<usize> {
@@ -174,7 +222,8 @@ pub fn write_motions_sjson(
         {
             continue;
         }
-        let resolved = resolve_motions(table, spec.key, orig_motions, melinoe_motions);
+        let omega_dir = omega_for(spec.key);
+        let resolved = resolve_motions(table, spec.key, orig_motions, melinoe_motions, omega_dir.as_deref());
         if resolved.is_empty() {
             continue;
         }
@@ -226,8 +275,14 @@ pub fn write_motions_sjson(
             ("Attachments".into(), Sjson::List(attachments)),
         ]));
         for r in &resolved {
-            let c = &clips[&r.clip];
-            // Thrown shield/spear leave her hand from the first frame of the throw clip.
+            let synth;
+            let c = match clips.get(&r.clip) {
+                Some(c) => c,
+                None => {
+                    synth = omega_spec(&r.clip, &ready);
+                    &synth
+                }
+            };
             let spear_return = spec.key == "Spear" && r.clip == "ZagreusSpearThrowFireReturn";
             let parent = if (spec.key == "Shield" && r.clip == "ZagreusShieldThrow")
                 || (spec.key == "Spear"

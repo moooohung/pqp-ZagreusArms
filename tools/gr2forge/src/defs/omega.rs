@@ -286,8 +286,19 @@ const OMEGAS: &[Omega] = &[
     },
 ];
 
-/// Adds the drawn effects of an arm's Omega moves, if there are any, to its own.
+/// Whether `omega/timing.md` marks this arm's art as FINAL.
+pub fn is_final(style: &Style, arm: &str) -> bool {
+    let Some(path) = style.file("omega/timing.md") else { return false };
+    let Ok(text) = std::fs::read_to_string(path) else { return false };
+    let prefix = format!("| {arm} |");
+    text.lines().any(|line| line.starts_with(&prefix) && line.contains("FINAL"))
+}
+
+/// Adds the drawn effects of an arm's Omega moves, if its art is FINAL, to its own.
 pub fn effects(own: &mut Option<EffectsFile>, style: &Style, arm: &str) -> Result<()> {
+    if !is_final(style, arm) {
+        return Ok(());
+    }
     let Some(path) = style.file(&format!("omega/effects_{}.json", arm.to_lowercase())) else { return Ok(()) };
     let drawn = load_effects(&path)?;
     let own = own.as_mut().with_context(|| format!("{arm}: Omega effects without effects of the arm"))?;
