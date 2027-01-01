@@ -1,0 +1,125 @@
+{
+  lang = "en"
+  Texts = [
+    {
+      Id = "ZagreusSwordAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "Aspect of Stygius"
+      Description = "Attack with three slashes, and use Special for a circular Nova Smash."
+    }
+    {
+      Id = "ZagreusSwordAspect_Shop"
+      InheritFrom = "ZagreusSwordAspect"
+      DisplayName = "Stygius, the Blade of the Underworld"
+    }
+    {
+      Id = "ZagreusSwordAspect_Upgrade"
+      InheritFrom = "ZagreusSwordAspect"
+      DisplayName = "Aspect of Stygius {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusSwordAspect_FlavorText"
+      DisplayName = "This blackened blade bore her brother through countless escapes."
+    }
+    {
+      Id = "ZagreusSpearAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "Aspect of Varatha"
+      Description = "Attack for three thrusts or hold to spin, and use Special to throw and recall."
+    }
+    {
+      Id = "ZagreusSpearAspect_Shop"
+      InheritFrom = "ZagreusSpearAspect"
+      DisplayName = "Varatha, the Eternal Spear"
+    }
+    {
+      Id = "ZagreusSpearAspect_Upgrade"
+      InheritFrom = "ZagreusSpearAspect"
+      DisplayName = "Aspect of Varatha {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusSpearAspect_FlavorText"
+      DisplayName = "No distance in the dark ever kept this spear from its caller's hand."
+    }
+    {
+      Id = "ZagreusShieldAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "Aspect of Aegis"
+      Description = "Attack to bash or hold to block and rush, and Special throws a bouncing shield."
+    }
+    {
+      Id = "ZagreusShieldAspect_Shop"
+      InheritFrom = "ZagreusShieldAspect"
+      DisplayName = "Aegis, the Shield of Chaos"
+    }
+    {
+      Id = "ZagreusShieldAspect_Upgrade"
+      InheritFrom = "ZagreusShieldAspect"
+      DisplayName = "Aspect of Aegis {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusShieldAspect_FlavorText"
+      DisplayName = "Primordial chaos once turned aside every blow on the climb upward."
+    }
+    {
+      Id = "ZagreusBowAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "Aspect of Coronacht"
+      Description = "Hold Attack to draw a shot, and use Special to fire a fan of arrows."
+    }
+    {
+      Id = "ZagreusBowAspect_Shop"
+      InheritFrom = "ZagreusBowAspect"
+      DisplayName = "Coronacht, the Heart-Seeking Bow"
+    }
+    {
+      Id = "ZagreusBowAspect_Upgrade"
+      InheritFrom = "ZagreusBowAspect"
+      DisplayName = "Aspect of Coronacht {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusBowAspect_FlavorText"
+      DisplayName = "Drawn toward the surface in silence, its string still knows the mark."
+    }
+    {
+      Id = "ZagreusFistAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "Aspect of Malphon"
+      Description = "Attack with five swift blows, and use Special for a rising uppercut."
+    }
+    {
+      Id = "ZagreusFistAspect_Shop"
+      InheritFrom = "ZagreusFistAspect"
+      DisplayName = "Malphon, the Twin Fists"
+    }
+    {
+      Id = "ZagreusFistAspect_Upgrade"
+      InheritFrom = "ZagreusFistAspect"
+      DisplayName = "Aspect of Malphon {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusFistAspect_FlavorText"
+      DisplayName = "Every scar on these fists recalls a path forced straight upward."
+    }
+    {
+      Id = "ZagreusGunAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "Aspect of Exagryph"
+      Description = "Attack for rapid fire, and use Special to lob a grenade."
+    }
+    {
+      Id = "ZagreusGunAspect_Shop"
+      InheritFrom = "ZagreusGunAspect"
+      DisplayName = "Exagryph, the Adamant Rail"
+    }
+    {
+      Id = "ZagreusGunAspect_Upgrade"
+      InheritFrom = "ZagreusGunAspect"
+      DisplayName = "Aspect of Exagryph {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusGunAspect_FlavorText"
+      DisplayName = "Its iron thunder once broke the silence on the road to the surface."
+    }
+  ]
+}

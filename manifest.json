@@ -1,22 +1,13 @@
 {
   "name": "ZagreusArms",
-  "version_number": "1.1.0",
-  "website_url": "",
-  "description": "Adds all 6 Hades I Infernal Arms (Stygius, Varatha, Aegis, Coronacht, Malphon, Exagryph) as playable Zagreus aspects in Hades II using a clean 2D Bink puppet architecture.",
+  "version_number": "2.0.0",
+  "website_url": "https://github.com/moooohung/pqp-ZagreusArms",
+  "description": "Adds the 6 Infernal Arms of Hades I (Stygius, Varatha, Aegis, Coronacht, Malphon, Exagryph) as weapon aspects for Melinoe, with 3D models and motions.",
   "dependencies": [
     "Hell2Modding-Hell2Modding-1.0.112",
     "LuaENVY-ENVY-1.2.1",
     "SGG_Modding-Chalk-2.1.2",
-    "SGG_Modding-ReLoad-1.0.3",
-    "SGG_Modding-SJSON-1.0.3",
     "SGG_Modding-ModUtil-4.0.1",
-    "zerp-AspectExtender-0.1.1",
-    "JarlUlsfark-SilenceMelinoeHelperMod-1.2.0"
-  ],
-  "rom_soft_deps": [
-    "JarlUlsfark-MelinoeCallsForAid-1.0.8",
-    "NikkelM-Zagreus_Journey-2.0.0",
-    "zerp-Extended_NPC_Encounters-0.9.0",
-    "hades2truecoop-OnlineCoopShared-0.9.40"
+    "zerp-AspectExtender-0.1.1"
   ]
 }

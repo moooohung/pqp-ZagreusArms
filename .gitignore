@@ -11,3 +11,4 @@ probe-result.txt
 .env
 .env.*
 local-config.*
+target/

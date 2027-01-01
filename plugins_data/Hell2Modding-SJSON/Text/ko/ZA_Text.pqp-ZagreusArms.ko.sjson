@@ -1,0 +1,125 @@
+{
+  lang = "ko"
+  Texts = [
+    {
+      Id = "ZagreusSwordAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "스티기우스 양상"
+      Description = "공격으로 3연속 베기를 하고, 기술로 주위 지면을 내려칩니다."
+    }
+    {
+      Id = "ZagreusSwordAspect_Shop"
+      InheritFrom = "ZagreusSwordAspect"
+      DisplayName = "저승의 검, 스티기우스"
+    }
+    {
+      Id = "ZagreusSwordAspect_Upgrade"
+      InheritFrom = "ZagreusSwordAspect"
+      DisplayName = "스티기우스 양상 {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusSwordAspect_FlavorText"
+      DisplayName = "저승을 떠나려던 오라비의 손에 숱하게 쥐였던 흑검입니다."
+    }
+    {
+      Id = "ZagreusSpearAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "바라타 양상"
+      Description = "공격으로 3연속 찌르기나 길게 눌러 회전하고, 기술로 창을 던져 회수합니다."
+    }
+    {
+      Id = "ZagreusSpearAspect_Shop"
+      InheritFrom = "ZagreusSpearAspect"
+      DisplayName = "영원의 창, 바라타"
+    }
+    {
+      Id = "ZagreusSpearAspect_Upgrade"
+      InheritFrom = "ZagreusSpearAspect"
+      DisplayName = "바라타 양상 {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusSpearAspect_FlavorText"
+      DisplayName = "땅속을 벗어나려던 길목마다 부름에 응해 돌아오던 창입니다."
+    }
+    {
+      Id = "ZagreusShieldAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "아이기스 양상"
+      Description = "공격으로 치거나 길게 눌러 막고 돌진하며, 기술로 튕기는 방패를 던집니다."
+    }
+    {
+      Id = "ZagreusShieldAspect_Shop"
+      InheritFrom = "ZagreusShieldAspect"
+      DisplayName = "혼돈의 방패, 아이기스"
+    }
+    {
+      Id = "ZagreusShieldAspect_Upgrade"
+      InheritFrom = "ZagreusShieldAspect"
+      DisplayName = "아이기스 양상 {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusShieldAspect_FlavorText"
+      DisplayName = "지상으로 오르던 길의 모든 타격을 막아 낸 혼돈의 방패입니다."
+    }
+    {
+      Id = "ZagreusBowAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "코로나흐트 양상"
+      Description = "공격을 길게 눌러 시위를 당겨 쏘고, 기술로 부채꼴 화살을 발사합니다."
+    }
+    {
+      Id = "ZagreusBowAspect_Shop"
+      InheritFrom = "ZagreusBowAspect"
+      DisplayName = "심장을 노리는 활, 코로나흐트"
+    }
+    {
+      Id = "ZagreusBowAspect_Upgrade"
+      InheritFrom = "ZagreusBowAspect"
+      DisplayName = "코로나흐트 양상 {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusBowAspect_FlavorText"
+      DisplayName = "어둠 속 출구를 겨누던 시위는 지금도 표적을 잊지 않습니다."
+    }
+    {
+      Id = "ZagreusFistAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "말폰 양상"
+      Description = "공격으로 빠른 5연타를 가하고, 기술로 치솟는 어퍼컷을 날립니다."
+    }
+    {
+      Id = "ZagreusFistAspect_Shop"
+      InheritFrom = "ZagreusFistAspect"
+      DisplayName = "쌍둥이 주먹, 말폰"
+    }
+    {
+      Id = "ZagreusFistAspect_Upgrade"
+      InheritFrom = "ZagreusFistAspect"
+      DisplayName = "말폰 양상 {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusFistAspect_FlavorText"
+      DisplayName = "물러서지 않고 길을 뚫던 주먹의 흉터가 고스란히 남았습니다."
+    }
+    {
+      Id = "ZagreusGunAspect"
+      InheritFrom = "BaseBoonMultiline"
+      DisplayName = "엑사그리프 양상"
+      Description = "공격으로 탄환을 연사하고, 기술로 유탄을 포물선으로 발사합니다."
+    }
+    {
+      Id = "ZagreusGunAspect_Shop"
+      InheritFrom = "ZagreusGunAspect"
+      DisplayName = "강철의 포, 엑사그리프"
+    }
+    {
+      Id = "ZagreusGunAspect_Upgrade"
+      InheritFrom = "ZagreusGunAspect"
+      DisplayName = "엑사그리프 양상 {$TooltipData.AspectRarityText}"
+    }
+    {
+      Id = "ZagreusGunAspect_FlavorText"
+      DisplayName = "저승의 정적에 천둥을 울리며 지상으로 길을 열던 장치입니다."
+    }
+  ]
+}
