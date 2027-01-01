@@ -120,7 +120,7 @@ local function spearEvents(arm)
     end
     local function recall(spear)
         hold(arm,true)
-        game.CreateProjectileFromUnit({Name="ZA_SpearWeaponThrowReturn",Id=hero(),DestinationId=spear,
+        game.CreateProjectileFromUnit({WeaponName="ZA_SpearWeaponThrowReturn",Name="ZA_SpearWeaponThrowReturn",Id=hero(),DestinationId=spear,
             FireFromTarget=true,Angle=game.GetAngleBetween({Id=spear,DestinationId=hero()})})
         game.Destroy({Id=spear})
         game.SwapWeapon({Name="ZA_SpearRush",SwapWeaponName="WeaponStaffBall",DestinationId=hero()})

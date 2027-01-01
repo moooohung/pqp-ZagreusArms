@@ -111,6 +111,7 @@ function ended.ZA_SpearOmegaWhirl(move,shot)
         whirl(move,"ZA_SpearOmegaWhirlSlow",{ProjectileDestinationId=shot.ProjectileId})
     end
 end
+function ended.ZA_SpearOmegaWhirlSlow() game.SessionMapState.ZA_Whirling=nil end
 
 local function stopWhirl(move)
     if not game.SessionMapState.ZA_Whirling then return end
