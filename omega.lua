@@ -90,16 +90,30 @@ end
 
 local function landed() return game.GetIdsByType({Name="ZA_SpearReturnPoint"})[1] end
 
+local function alive(id)
+    local foe=id and game.ActiveEnemies[id]
+    return foe and not foe.IsDead and foe or nil
+end
+
+function game.ZA_SpearOmegaHit(victim)
+    local session=game.SessionMapState
+    if not session.ZA_SpearOmegaTarget then session.ZA_SpearOmegaTarget=victim.ObjectId end
+end
+
 function ended.ZA_SpearOmegaThrow(move,shot)
     local session=game.SessionMapState
+    local target=session.ZA_SpearOmegaTarget
+    session.ZA_SpearOmegaTarget=nil
     -- The exploding spear leaves nothing behind to keep turning.
     if game.HeroHasTrait("ZA_SpearThrowExplode") then
         session.ZA_Whirling=true
+        if alive(target) then return whirl(move,"ZA_SpearOmegaWhirl",{DestinationId=target}) end
         return whirl(move,"ZA_SpearOmegaWhirl",{ProjectileDestinationId=shot.ProjectileId})
     end
     later(0.02,function()
         local spear=landed()
         if not spear then return end
+        if alive(target) then game.Teleport({Id=spear,DestinationId=target}) end
         session.ZA_Whirling=true
         if move.whirl then game.SetAnimation({Name=move.whirl,DestinationId=spear}) end
         whirl(move,"ZA_SpearOmegaWhirl",{DestinationId=spear})
@@ -147,11 +161,6 @@ end
 
 -- The attack marks whom it hits last; with nobody marked the volley takes whom she aims at.
 function game.ZA_BowMark(victim) game.SessionMapState.ZA_BowMarked=victim.ObjectId end
-
-local function alive(id)
-    local foe=id and game.ActiveEnemies[id]
-    return foe and not foe.IsDead and foe or nil
-end
 
 local function unmark(move)
     local session=game.SessionMapState
@@ -417,12 +426,14 @@ function M.register(arms,mod)
             aspect.WeaponDataOverride.WeaponLob.ChannelSlowIneligible=true
         elseif arm.omega and arm.key=="Spear" then
             -- Two spears at once could not both be called back.
+            aspect.OnEnemyDamagedAction={ValidProjectiles={"ZA_SpearOmegaThrow"},ExcludeLinked=true,FunctionName="ZA_SpearOmegaHit"}
             aspect.WeaponDataOverride.WeaponStaffBall.BlockChargeStageModifiers=game.ShallowCopyTable(ONCE)
             aspect.WeaponDataOverride.WeaponStaffSwing5.BlockChargeStageModifiers=game.ShallowCopyTable(ONCE)
             local move=moves.WeaponStaffBall
             for _,name in ipairs({"ZA_SpearThrown","ZA_SpearRushFired","ZA_SpearRecallFired"}) do
                 local base=game[name]
                 game[name]=function(...)
+                    if name=="ZA_SpearThrown" then game.SessionMapState.ZA_SpearOmegaTarget=nil end
                     stopWhirl(move)
                     return base(...)
                 end
@@ -443,16 +454,40 @@ function M.register(arms,mod)
     if game.WeaponData.WeaponBlink then
         game.WeaponData.WeaponBlink.OnFiredFunctionNames=game.WeaponData.WeaponBlink.OnFiredFunctionNames or {}
         add(game.WeaponData.WeaponBlink.OnFiredFunctionNames,"ZA_OmegaDashCancel")
+        local dashCanceled,rushed={},{}
+        -- The engine drops a charge on the dash press, before WeaponBlink fires, and charges anew while the button stays down.
+        local charged={}
+        for name in pairs(moves) do charged[#charged+1]=name end
+        game.OnWeaponChargeCanceled{table.concat(charged," "),function(args)
+            if not args.PostFire then rushed[args.name]=game.IsControlDown({Name="Rush"}) end
+        end}
+        game.OnWeaponCharging{table.concat(charged," "),function(args) rushed[args.name]=nil end}
         function game.ZA_OmegaDashCancel()
             local me=hero()
             for name,move in pairs(moves) do
-                if game.HeroHasTrait(move.aspect) and game.GetWeaponChargeFraction({Name=name})>0 then
+                if game.HeroHasTrait(move.aspect) and (rushed[name] or game.GetWeaponChargeFraction({Name=name})>0) then
+                    rushed[name]=nil
+                    dashCanceled[name]=true
                     game.FrameState[name.."PostFireFail"]=true
                     game.RunWeaponMethod({Id=me,Weapon=name,Method="cancelCharge"})
                     game.RunWeaponMethod({Id=me,Weapon=name,Method="ForceControlRelease"})
+                    game.SetWeaponProperty({WeaponName=name,DestinationId=me,Property="RequireControlRelease",Value=true,DataValue=false})
                 end
             end
         end
+        game.OnBlinkFinished{"WeaponBlink",function()
+            local me=hero()
+            local canceled=dashCanceled
+            if next(canceled) then
+                dashCanceled={}
+                -- Vanilla OnBlinkFinished clears RequireControlRelease for BlinkControlReleaseWeapons in the same event.
+                later(0.01,function()
+                    for name in pairs(canceled) do
+                        game.SetWeaponProperty({WeaponName=name,DestinationId=me,Property="RequireControlRelease",Value=true,DataValue=false})
+                    end
+                end)
+            end
+        end}
     end
     modutil.mod.Path.Wrap("ManaChargeCompletePresentation",function(base,weapon,...)
         base(weapon,...)

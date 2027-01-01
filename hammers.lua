@@ -134,7 +134,6 @@ M.HAMMERS={
                 effect(THRUSTS,"ZA_SpearDisable","Duration",0.34,"Multiply"),
                 effect(THRUSTS,"ZA_SpearDisableCancelableAndLockTrigger","Duration",0.34,"Multiply"),
                 effect(THRUSTS,"ZA_SpearDisableCancelableAndLockRotation","Duration",0.34,"Multiply"),
-                weapon(SPIN,{Enabled=false}),
             }},
         {id="ZA_SpearThrowExplode",icon="Hammer_Staff_30",excludes={"ZA_SpearThrowCritical","ZA_SpearThrowBounce"},
             PropertyChanges={

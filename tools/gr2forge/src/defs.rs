@@ -626,10 +626,12 @@ pub fn build(
                 props.extend(SPEAR_THROW.iter().map(|&(k, v)| (k, Value::Text(v.into()))));
             }
             // Her spin fires itself at full charge, which would cut its stages short; a dash drops them.
+            // Its straight beam aim line does not fit a round spin.
             if slot == "WeaponStaffSwing5" {
-                for key in ["ForceMaxChargeRelease", "AllowExternalForceReleaseIfAnyCharged"] {
+                for key in ["ForceMaxChargeRelease", "AllowExternalForceReleaseIfAnyCharged", "ShowFreeAimLine"] {
                     props.insert(key, Value::Bare("false".into()));
                 }
+                props.insert("AimLineAnimation", Value::Text("null".into()));
             }
             if slot == "WeaponLobSpecial" {
                 for &(k, v) in STANDING_BLINK {
