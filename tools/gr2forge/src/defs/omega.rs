@@ -201,9 +201,9 @@ const OMEGAS: &[Omega] = &[
             Record {
                 name: "ZA_FistOmegaBlow",
                 base: "ZA_FistWeapon",
-                set: "Damage = 120 StartDelay = 0.05 ImpactVelocity = 900 ImpactFx = \"ZM_FistOmegaBlowHit|null\"",
+                set: "Damage = 120 StartDelay = 0.05 ImpactVelocity = 900 StartFx = \"null\" ImpactFx = \"ZM_FistOmegaBlowHit|null\"",
                 drop: &[],
-                thing: "Points = [ { X = 0 Y = -60 } { X = 300 Y = -140 } { X = 300 Y = 140 } { X = 0 Y = 60 } ]",
+                thing: "Graphic = \"null\" Points = [ { X = 0 Y = -60 } { X = 300 Y = -140 } { X = 300 Y = 140 } { X = 0 Y = 60 } ]",
             },
             Record { name: "ZA_FistOmegaUppercut", base: "ZA_FistWeaponSpecial", set: "Damage = 50", drop: &[], thing: "" },
         ],

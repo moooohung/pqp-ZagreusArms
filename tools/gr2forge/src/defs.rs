@@ -711,7 +711,39 @@ pub fn build(
                                 }
                             }
                         }
+                        if projectile
+                            && new == "ZA_FistWeapon"
+                            && k == "Thing"
+                            && c.effects.as_ref().is_some_and(|ef| ef.clones.contains_key("ZM_FistPunch"))
+                            && let Value::Table(thing) = &mut v
+                        {
+                            for (key, value) in thing {
+                                if key == "Graphic" {
+                                    *value = Value::Text("null".into());
+                                }
+                            }
+                        }
                         entry.push((k.clone(), v));
+                    }
+                }
+                if projectile
+                    && c.effects.as_ref().is_some_and(|ef| ef.clones.contains_key("ZM_FistImpact"))
+                {
+                    let set = |entry: &mut Vec<(String, Value)>, key: &str, val: &str| {
+                        if let Some((_, existing)) = entry.iter_mut().find(|(k, _)| k == key) {
+                            *existing = Value::Text(val.into());
+                        } else {
+                            entry.push((key.to_owned(), Value::Text(val.into())));
+                        }
+                    };
+                    if new == "ZA_FistWeapon" {
+                        set(&mut entry, "StartFx", "ZM_FistPunch");
+                        set(&mut entry, "ImpactFx", "ZM_FistImpact");
+                    } else if matches!(
+                        new.as_str(),
+                        "ZA_FistWeaponDash" | "ZA_FistWeaponSpecial" | "ZA_FistWeaponSpecialDash"
+                    ) {
+                        set(&mut entry, "ImpactFx", "ZM_FistImpact");
                     }
                 }
                 if done.insert((projectile, new.clone())) {
