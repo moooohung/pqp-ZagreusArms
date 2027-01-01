@@ -3,6 +3,7 @@
 //! Every arm keeps the Hades II weapon slots, so boons and hammers still apply. A source weapon
 //! without a slot becomes an extra weapon named `ZA_<source>`.
 
+pub mod boons;
 pub mod omega;
 
 use crate::Style;
@@ -538,6 +539,7 @@ pub fn build(
     let mut textures = serde_json::Map::new();
     let mut obstacle_rows = Vec::new();
     let mut data = String::from("arms={\n");
+    let mut arm_infos: Vec<boons::ArmInfo> = Vec::new();
     for arm in ARMS {
         let base = format!("ZA_{}_Base", arm.key);
         if !c.motions.contains(&base) {
@@ -545,12 +547,14 @@ pub fn build(
             continue;
         }
         c.arm = arm.key;
+        let mut boon_weapons: Vec<boons::ArmWeapon> = Vec::new();
         c.seen.clear();
         c.effects = style
             .file(&format!("effects_{}.json", arm.key.to_lowercase()))
             .map(|p| load_effects(&p))
             .transpose()?;
         omega::effects(&mut c.effects, style, arm.key)?;
+        boons::merge(&mut c.effects, style, arm.key)?;
         if let Some(ef) = &c.effects {
             for (orig, target) in &ef.replace {
                 if let Some(t) = target {
@@ -654,6 +658,39 @@ pub fn build(
                 data.push(',');
             }
             data.push_str("}},\n");
+            let side = if matches!(
+                slot,
+                "WeaponDaggerThrow"
+                    | "WeaponStaffBall"
+                    | "WeaponAxeSpecial"
+                    | "WeaponTorchSpecial"
+                    | "WeaponSuitRanged"
+                    | "WeaponLobSpecial"
+            ) {
+                boons::Side::Special
+            } else {
+                boons::Side::Attack
+            };
+            let mut wprops = BTreeMap::new();
+            let mut wprojs = BTreeSet::new();
+            for (k, v) in &props {
+                if let Some(s) = v.text() {
+                    wprops.insert((*k).to_owned(), s.to_owned());
+                    if *k == "Projectile" {
+                        wprojs.insert(s.to_owned());
+                    }
+                }
+            }
+            if slot == "WeaponStaffSwing5" {
+                wprojs.insert("ZA_SpearWeaponSpin2".into());
+                wprojs.insert("ZA_SpearWeaponSpin3".into());
+            }
+            boon_weapons.push(boons::ArmWeapon {
+                name: slot.to_owned(),
+                side,
+                props: wprops,
+                projectiles: wprojs,
+            });
         }
         for &name in arm.extra {
             let w = weapons.get(&format!("ZC_{name}")).with_context(|| format!("no source weapon {name}"))?;
@@ -666,6 +703,34 @@ pub fn build(
             }
             entry.push(("Effects".into(), Value::List(c.effects(w))));
             spear_rules(name, &mut entry);
+            let wname = format!("ZA_{name}");
+            let side = if matches!(
+                wname.as_str(),
+                "ZA_SpearWeaponThrowReturn" | "ZA_SpearRushWeapon" | "ZA_SpearRush" | "ZA_FistWeaponSpecialDash"
+            ) {
+                boons::Side::Special
+            } else {
+                boons::Side::Attack
+            };
+            let mut wprops = BTreeMap::new();
+            let mut wprojs = BTreeSet::new();
+            for (k, v) in &entry {
+                if let Some(s) = v.text() {
+                    wprops.insert(k.clone(), s.to_owned());
+                    if k == "Projectile" {
+                        wprojs.insert(s.to_owned());
+                    }
+                }
+            }
+            if wname == "ZA_SpearWeaponThrowReturn" {
+                wprojs.insert("ZA_SpearWeaponThrowReturn".into());
+            }
+            boon_weapons.push(boons::ArmWeapon {
+                name: wname,
+                side,
+                props: wprops,
+                projectiles: wprojs,
+            });
             extras.push(Value::Table(entry));
         }
         if arm.key == "Spear" {
@@ -771,6 +836,67 @@ pub fn build(
                 || animation_rows.iter().any(|row| row.name() == Some(name))
         };
         let omega = omega::add(arm.key, &exists, [&native_projectiles, &native], &mut projectile_rows, &mut extras)?;
+        for mv in omega::moves(arm.key) {
+            if let Some(wname) = mv.weapon {
+                let mut wprops = BTreeMap::new();
+                if let Some(Value::Table(rows)) = extras.iter().find(|r| r.name() == Some(wname)) {
+                    for (k, v) in rows {
+                        if let Some(s) = v.text() {
+                            wprops.insert(k.clone(), s.to_owned());
+                        }
+                    }
+                }
+                boon_weapons.push(boons::ArmWeapon {
+                    name: wname.to_owned(),
+                    side: boons::Side::Attack,
+                    props: wprops,
+                    projectiles: mv.shots.iter().map(|&s| s.to_owned()).collect(),
+                });
+            } else if let Some(slot_name) = mv.slot {
+                if let Some(bw) = boon_weapons.iter_mut().find(|w| w.name == slot_name) {
+                    bw.projectiles.extend(mv.shots.iter().map(|&s| s.to_owned()));
+                }
+            }
+        }
+        let mut boon_projs: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+        for p in &projectile_rows {
+            let (Some(pname), Value::Table(rows)) = (p.name(), p) else { continue };
+            let entry = boon_projs.entry(pname.to_owned()).or_default();
+            for (k, v) in rows {
+                if k == "Name" || k == "InheritFrom" {
+                    continue;
+                }
+                if k == "Thing" {
+                    if let Value::Table(thing) = v {
+                        for (tk, tv) in thing {
+                            if let Some(s) = tv.text() {
+                                entry.insert(tk.clone(), s.to_owned());
+                            }
+                        }
+                    }
+                } else if let Some(s) = v.text() {
+                    entry.insert(k.clone(), s.to_owned());
+                }
+            }
+        }
+        for bw in &mut boon_weapons {
+            let mut queue: Vec<String> = bw.projectiles.iter().cloned().collect();
+            while let Some(pname) = queue.pop() {
+                if let Some(p_props) = boon_projs.get(&pname)
+                    && p_props.get("SpawnType").map(String::as_str) == Some("PROJECTILE")
+                    && let Some(child) = p_props.get("SpawnOnDeath")
+                    && boon_projs.contains_key(child)
+                    && bw.projectiles.insert(child.clone())
+                {
+                    queue.push(child.clone());
+                }
+            }
+        }
+        arm_infos.push(boons::ArmInfo {
+            key: arm.key.to_owned(),
+            weapons: boon_weapons,
+            projectiles: boon_projs,
+        });
         let mut extra: Vec<_> = arm.extra.iter().map(|n| format!("ZA_{n}")).collect();
         if arm.key == "Spear" {
             extras.push(spear_rush_trigger()?);
@@ -830,6 +956,7 @@ pub fn build(
         write_table(&obstacles, "Obstacles", &obstacle_rows)?;
     }
     std::fs::write(out.join("arms.lua"), format!("return {{{data}}}\n"))?;
+    boons::write_data(style, out, &arm_infos)?;
     std::fs::write(out.join("textures.json"), serde_json::to_vec_pretty(&textures)?)?;
     for name in &c.unknown {
         println!("not in Hades II, removed: {name}");

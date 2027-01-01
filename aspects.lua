@@ -1,6 +1,7 @@
 local M={}
 local hammers=import "hammers.lua"
 local omega=import "omega.lua"
+local boons=import "boons.lua"
 -- Vanilla weapon each arm takes the place of.
 local HOST={Sword="WeaponDagger",Spear="WeaponStaffSwing",Shield="WeaponAxe",
     Bow="WeaponTorch",Fist="WeaponSuit",Gun="WeaponLob"}
@@ -155,9 +156,9 @@ local function spearEvents(arm)
     end
     function game.ZA_SpinCharge(weapon)
         -- The game calls this before every stage; only the first call starts the charge.
-        if (game.MapState.WeaponCharge[weapon.Name] or 0)==0 then show(spin.charge) end
+        if (game.MapState.WeaponCharge[weapon.Name] or 0)==0 then show(boons.spinAnim(spin.charge)) end
     end
-    function game.ZA_SpinStage(_,stage) show(stage.ZA_Effect) end
+    function game.ZA_SpinStage(_,stage) show(boons.spinAnim(stage.ZA_Effect)) end
     function game.ZA_SpinEmpty() end
 end
 
@@ -231,7 +232,7 @@ function M.keepChoices()
     end
 end
 
-function M.register(arms,common,mod)
+function M.register(arms,common,mod,boonsPath)
     plugin=mod
     omega.prepare(arms)
     local order=game.ScreenData.WeaponUpgradeScreen.DisplayOrder
@@ -277,6 +278,7 @@ function M.register(arms,common,mod)
     if game.TraitData.NemesisAspect then add(order.WeaponStaffSwing,"NemesisAspect") end
     hammers.register(arms,mod)
     omega.register(arms,mod)
+    if boonsPath then boons.register(arms,boons.load(boonsPath),mod) end
     game.SetupRunData()
 
     local wrap=modutil.mod.Path.Wrap

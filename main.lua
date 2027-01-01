@@ -75,7 +75,7 @@ rom.data.on_sjson_read_as_string(function(_,text)
 end,rom.path.combine(rom.paths.Content(),"Game/Weapons/PlayerWeapons.sjson"))
 local aspects=import "aspects.lua"
 modutil.once_loaded.game(function()
-    aspects.register(arms,own(_PLUGIN.guid.."-Common"),modutil.mod.Mod.Register(_PLUGIN.guid))
+    aspects.register(arms,own(_PLUGIN.guid.."-Common"),modutil.mod.Mod.Register(_PLUGIN.guid),own("boons_data.lua"))
     log(#arms.." arms ready")
 end)
 mods.on_all_mods_loaded(function() modutil.once_loaded.game(aspects.keepChoices) end)

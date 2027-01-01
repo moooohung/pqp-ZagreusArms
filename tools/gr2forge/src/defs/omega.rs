@@ -371,6 +371,43 @@ fn lua(text: &str, exists: &dyn Fn(&str) -> bool) -> String {
         .collect()
 }
 
+pub struct MoveInfo {
+    pub weapon: Option<&'static str>,
+    pub slot: Option<&'static str>,
+    pub shots: &'static [&'static str],
+}
+
+/// Returns the owning weapon/slot and spawned projectile names for each Omega move of `arm`.
+pub fn moves(arm: &str) -> Vec<MoveInfo> {
+    match arm {
+        "Sword" => vec![
+            MoveInfo { weapon: Some("ZA_SwordOmega"), slot: None, shots: &["ZA_SwordOmegaWave"] },
+            MoveInfo { weapon: None, slot: Some("WeaponDaggerThrow"), shots: &["ZA_SwordOmegaNova", "ZA_SwordOmegaGround"] },
+        ],
+        "Spear" => vec![
+            MoveInfo { weapon: None, slot: Some("WeaponStaffSwing5"), shots: &["ZA_SpearOmegaSpin", "ZA_SpearOmegaTravel"] },
+            MoveInfo { weapon: None, slot: Some("WeaponStaffBall"), shots: &["ZA_SpearOmegaThrow", "ZA_SpearOmegaWhirl", "ZA_SpearOmegaWhirlSlow"] },
+        ],
+        "Shield" => vec![
+            MoveInfo { weapon: None, slot: Some("WeaponAxeSpin"), shots: &["ZA_ShieldOmegaRush", "ZA_ShieldOmegaShock"] },
+            MoveInfo { weapon: None, slot: Some("WeaponAxeSpecial"), shots: &["ZA_ShieldOmegaThrow", "ZA_ShieldOmegaPhantom"] },
+        ],
+        "Bow" => vec![
+            MoveInfo { weapon: None, slot: Some("WeaponTorch"), shots: &["ZA_BowOmegaArrow", "ZA_BowOmegaReturn"] },
+            MoveInfo { weapon: None, slot: Some("WeaponTorchSpecial"), shots: &["ZA_BowOmegaSplitArrow"] },
+        ],
+        "Fist" => vec![
+            MoveInfo { weapon: Some("ZA_FistOmega"), slot: None, shots: &["ZA_FistOmegaBlow"] },
+            MoveInfo { weapon: None, slot: Some("WeaponSuitRanged"), shots: &["ZA_FistOmegaUppercut"] },
+        ],
+        "Gun" => vec![
+            MoveInfo { weapon: Some("ZA_GunOmega"), slot: None, shots: &["ZA_GunOmegaShot"] },
+            MoveInfo { weapon: None, slot: Some("WeaponLobSpecial"), shots: &["ZA_GunOmegaGrenade", "ZA_GunOmegaHover", "ZA_GunOmegaBlast"] },
+        ],
+        _ => vec![],
+    }
+}
+
 /// Writes an arm's Omega records and returns its moves for the plugin.
 pub fn add(
     arm: &str,
