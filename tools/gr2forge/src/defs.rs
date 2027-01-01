@@ -3,6 +3,8 @@
 //! Every arm keeps the Hades II weapon slots, so boons and hammers still apply. A source weapon
 //! without a slot becomes an extra weapon named `ZA_<source>`.
 
+mod omega;
+
 use crate::Style;
 use crate::sjson::{Value, parse};
 use anyhow::{Context, Result, ensure};
@@ -88,10 +90,10 @@ struct Arm {
 /// Parent, scale and offsets that put the big weapon where the host's own stands in the aspect list.
 fn upgrade_screen(key: &str) -> Option<(&'static str, f32, f32, f32)> {
     match key {
-        "Spear" => Some(("WeaponStaffFloatingIdleVertical", 0.5, 0.0, 147.0)),
-        "Bow" => Some(("WeaponTorchFloatingIdleVertical", 0.85, 0.0, 234.0)),
-        "Fist" => Some(("WeaponSuitFloatingIdleVertical", 2.6, 0.0, 120.0)),
-        "Gun" => Some(("WeaponLobFloatingIdleVertical", 0.62, -15.0, 130.0)),
+        "Spear" => Some(("WeaponStaffFloatingIdleVertical", 0.72, 0.0, 119.0)),
+        "Bow" => Some(("WeaponTorchFloatingIdleVertical", 0.73, 0.0, 184.0)),
+        "Fist" => Some(("WeaponSuitFloatingIdleVertical", 1.75, -20.0, 100.0)),
+        "Gun" => Some(("WeaponLobFloatingIdleVertical", 0.57, -4.0, 157.0)),
         _ => None,
     }
 }
@@ -175,9 +177,9 @@ const PROPERTIES: &[&str] = &[
 ];
 
 /// Angle-valued properties: definition files give degrees, a property change takes radians.
+/// The scatter values stay degrees: given radians the gun's bullets fly in one line.
 const ANGLES: &[&str] = &[
-    "AutoLockArcDistance", "ProjectileAngleOffset", "ProjectileAngleStartOffset", "Scatter", "ScatterCap",
-    "ScatterSubside", "Spread",
+    "AutoLockArcDistance", "ProjectileAngleOffset", "ProjectileAngleStartOffset", "Spread",
 ];
 
 /// What a slot must lose when the source weapon has no such value.
@@ -211,7 +213,13 @@ const STANDING_BLINK: &[(&str, &str)] = &[
     ("BlinkMaxRange", "1"),
     ("BlinkDetonateOnInterval", "0"),
     ("BlinkDetonateAtOrigin", "true"),
+    ("BlinkDisableBehavior", "true"),
+    ("ChargeRangeMultiplier", "0"),
+    ("ChargeSpeedMultiplier", "0"),
     ("UnblockedBlinkFx", "\"null\""),
+    // The dash takes Attack away while it charges and gives it back when it fires.
+    ("RemoveControlOnCharge", "\"null\""),
+    ("AddControlOnChargeCancel", "\"null\""),
 ];
 
 /// Vanilla movement and the source clips that replace it, best first.
@@ -497,6 +505,7 @@ pub fn build(
 ) -> Result<()> {
     let weapons = index(load(&source.join("Weapons/ZagCoop_Weapons.sjson"), "Weapons")?);
     let native = index(load(&content.join("Game/Weapons/PlayerWeapons.sjson"), "Weapons")?);
+    let native_projectiles = index(load(&content.join("Game/Projectiles/PlayerProjectiles.sjson"), "Projectiles")?);
     let mut vanilla = HashSet::new();
     let mut folders = vec![content.join("Game/Animations")];
     while let Some(folder) = folders.pop() {
@@ -541,6 +550,7 @@ pub fn build(
             .file(&format!("effects_{}.json", arm.key.to_lowercase()))
             .map(|p| load_effects(&p))
             .transpose()?;
+        omega::effects(&mut c.effects, style, arm.key)?;
         if let Some(ef) = &c.effects {
             for (orig, target) in &ef.replace {
                 if let Some(t) = target {
@@ -722,6 +732,13 @@ pub fn build(
                 }
             }
         }
+        let exists = |name: &str| {
+            c.vanilla.contains(name)
+                || c.motions.contains(name)
+                || c.effects.as_ref().is_some_and(|ef| ef.clones.contains_key(name))
+                || animation_rows.iter().any(|row| row.name() == Some(name))
+        };
+        let omega = omega::add(arm.key, &exists, [&native_projectiles, &native], &mut projectile_rows, &mut extras)?;
         let mut extra: Vec<_> = arm.extra.iter().map(|n| format!("ZA_{n}")).collect();
         if arm.key == "Spear" {
             extras.push(spear_rush_trigger()?);
@@ -747,6 +764,7 @@ pub fn build(
             data.push_str(",pkg=true");
         }
         data.push_str(&events(arm.key, c.effects.as_ref()));
+        data.push_str(&omega);
         data.push_str("},\n");
         animation_rows.push(parse(&format!(
             "{{ Name = \"ZA_Icon_{}\" InheritFrom = \"BoonIcon\" FilePath = \"ZC\\GUI\\Screens\\WeaponEnchantmentIcons\\{}_base_icon\" }}",

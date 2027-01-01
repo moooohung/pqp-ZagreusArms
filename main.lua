@@ -2,15 +2,18 @@ local folder=_PLUGIN.plugins_data_mod_folder_path
 local function log(text) rom.log.info("[".._PLUGIN.guid.."] "..text) end
 local function own(name) return rom.path.combine(folder,name) end
 
--- Hell2Modding finds only the .gpk files of a mod; the engine asks for each one's string
--- database by path even when this plugin stops early. Register them before any dependency
--- or config check. add_granny_file would serve them too, but loads every name as a container.
+-- Hell2Modding loads every .gpk in plugins_data even when this plugin cannot start, and the
+-- engine crashes on one whose string database was not registered. So the package ships them
+-- as .gpk.za, which it does not pick up, and each is registered here with its database,
+-- before any dependency or config check. add_granny_file must not serve the databases:
+-- the engine loads every name it holds as a container.
 for _,key in ipairs({"Sword","Spear","Shield","Bow","Fist","Gun"}) do
     for _,part in ipairs({"Model","Motion"}) do
-        local name=_PLUGIN.guid.."-"..key..part..".sdb"
-        local path=own(name)
-        if rom.path.exists(path) then
-            rom.data.register_file_redirect("GR2/_Optimized/"..name,path)
+        local name=_PLUGIN.guid.."-"..key..part
+        local gpk,sdb=own(name..".gpk.za"),own(name..".sdb")
+        if rom.path.exists(gpk) and rom.path.exists(sdb) then
+            rom.data.register_file_redirect("GR2/_Optimized/"..name..".sdb",sdb)
+            rom.data.add_granny_file(name..".gpk",gpk)
         end
     end
 end
@@ -36,7 +39,7 @@ for _,key in ipairs({"Sword","Spear","Shield","Bow","Fist","Gun"}) do
     local arm=built.arms[key]
     if arm then
         local missing
-        local files={key.."Model.gpk",key.."Motion.gpk","Common.pkg"}
+        local files={key.."Model.gpk.za",key.."Motion.gpk.za",key.."Model.sdb",key.."Motion.sdb","Common.pkg"}
         -- Only an arm with frames of its own comes with a package.
         if arm.pkg then files[#files+1]=key..".pkg" end
         for _,name in ipairs(files) do

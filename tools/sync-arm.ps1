@@ -46,9 +46,22 @@ if ($LASTEXITCODE -ne 0) { throw "gr2forge failed with exit code $LASTEXITCODE" 
 $plugins = New-Item -ItemType Directory (Join-Path $Package 'plugins')
 $data = New-Item -ItemType Directory (Join-Path $Package 'plugins_data')
 foreach ($file in 'manifest.json', 'README.md', 'LICENSE') { Copy-Item (Join-Path $repo $file) $Package }
-foreach ($file in 'main.lua', 'aspects.lua', 'config.lua') { Copy-Item (Join-Path $repo $file) $plugins }
+# Follow the imports from main.lua, so that a file added later cannot be left out.
+# config.lua is read by Chalk instead.
+$lua = [Collections.Generic.List[string]]@('main.lua', 'config.lua')
+for ($i = 0; $i -lt $lua.Count; $i++) {
+    $src = Join-Path $repo $lua[$i]
+    if (-not (Test-Path $src)) { throw "Missing plugin Lua file: $src" }
+    Copy-Item $src $plugins
+    foreach ($m in [regex]::Matches((Get-Content $src -Raw), '\bimport\s*\(?\s*["'']([^"'']+)["'']')) {
+        if (-not $lua.Contains($m.Groups[1].Value)) { $lua.Add($m.Groups[1].Value) }
+    }
+}
 Copy-Item (Join-Path $Out '*') $data -Recurse -Exclude 'textures.json'
 Copy-Item (Join-Path $repo 'plugins_data\*') $data -Recurse -Force
+if (-not (Test-Path (Join-Path $data 'arms.lua'))) { throw "gr2forge wrote no arms.lua" }
+# Hell2Modding would load a .gpk by itself; main.lua registers these.
+Get-ChildItem $data -Recurse -File -Filter '*.gpk' | Rename-Item -NewName { "$($_.Name).za" }
 Write-Host "Packaged $Package"
 
 if ($Install) {

@@ -1,6 +1,7 @@
 mod anims;
 mod bink;
 mod build;
+mod check;
 mod defs;
 mod gpk;
 mod granny;
@@ -58,6 +59,13 @@ enum Command {
         out: PathBuf,
         #[command(flatten)]
         style: Style,
+    },
+    /// Fail on a property change of the mod's Lua that the player's own game would silently ignore.
+    Check {
+        /// The mod's `hammers.lua`.
+        hammers: PathBuf,
+        /// Plugin data folder with the generated `arms.lua`.
+        out: PathBuf,
     },
     /// Pack our own sprites and weapon textures into Hades II `.pkg` and `.pkg_manifest` files.
     Pack {
@@ -211,6 +219,7 @@ fn main() -> Result<()> {
             let guid = out.file_name().context("plugin data folder")?.to_string_lossy();
             return pkg::pack(style, out, &guid, None);
         }
+        Command::Check { hammers, out } => return check::run(&cli.ship, hammers, out),
         _ => {}
     }
     let granny = granny::Granny::load(&cli.ship)?;
@@ -222,7 +231,7 @@ fn main() -> Result<()> {
                 println!("{}\t{}", e.name, e.data.len());
             }
         }
-        Command::Defs { .. } | Command::Pack { .. } => unreachable!(),
+        Command::Defs { .. } | Command::Pack { .. } | Command::Check { .. } => unreachable!(),
         Command::Movie { bik, npy } => bink::decode(&cli.ship, &bik, &npy)?,
         Command::Model { gpk, template, out, outline, texture, glbs } => {
             let pairs: Vec<(String, PathBuf)> = glbs

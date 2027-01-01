@@ -1,4 +1,6 @@
 local M={}
+local hammers=import "hammers.lua"
+local omega=import "omega.lua"
 -- Vanilla weapon each arm takes the place of.
 local HOST={Sword="WeaponDagger",Spear="WeaponStaffSwing",Shield="WeaponAxe",
     Bow="WeaponTorch",Fist="WeaponSuit",Gun="WeaponLob"}
@@ -11,7 +13,8 @@ local IMPACT={Sword={BODY,WALL},Spear={BODY,WALL},
 local HOST_LOGIC={"ChargeWeaponStages","ChargeWeaponData","OnChargeFunctionNames","OnFiredFunctionNames",
     "OnWeaponTriggerReleaseFunctionName","CustomChannelSlowEvent","OnEnemyDamagedFunction",
     "OnProjectileDeathFunction","OnProjectileDeathFunctionArgs","CompleteObjectivesOnStagedFire",
-    "HideChargeDuration","HideChargeDurationIncludesBlinkDuration","ShowManaIndicator"}
+    "HideChargeDuration","HideChargeDurationIncludesBlinkDuration","ShowManaIndicator",
+    "ScaledFireEndEffects","Using","BlockChargeStageModifiers"}
 
 local function add(list,value)
     for _,v in ipairs(list) do if v==value then return end end
@@ -230,6 +233,7 @@ end
 
 function M.register(arms,common,mod)
     plugin=mod
+    omega.prepare(arms)
     local order=game.ScreenData.WeaponUpgradeScreen.DisplayOrder
     for _,arm in ipairs(arms) do
         local id,host="Zagreus"..arm.key.."Aspect",HOST[arm.key]
@@ -271,6 +275,8 @@ function M.register(arms,common,mod)
     end
     if game.TraitData.ChronosAspect then add(order.WeaponAxe,"ChronosAspect") end
     if game.TraitData.NemesisAspect then add(order.WeaponStaffSwing,"NemesisAspect") end
+    hammers.register(arms,mod)
+    omega.register(arms,mod)
     game.SetupRunData()
 
     local wrap=modutil.mod.Path.Wrap
@@ -334,6 +340,8 @@ function M.register(arms,common,mod)
     end
     local SCREEN_ANIM={Spear="ZA_SpearUpgradeScreen",Bow="ZA_BowUpgradeScreen",
         Fist="ZA_FistUpgradeScreen",Gun="ZA_GunUpgradeScreen"}
+    -- CopyFromPrev carries scale and offsets over, so our pose is set without it, and the
+    -- game's own animation is set back the same way once another aspect is chosen.
     local function applyUpgradeAnim(screen)
         local image=screen and screen.Components and screen.Components.WeaponImage
         if not image then return end
@@ -341,9 +349,17 @@ function M.register(arms,common,mod)
             local anim=SCREEN_ANIM[arm.key]
             if anim and game.HeroHasTrait(id) then
                 local model=game.TraitData[id].WeaponKitGrannyModel
-                game.SetAnimation({Name=anim,GrannyModel=model,DestinationId=image.Id,CopyFromPrev=true})
+                game.SetAnimation({Name=anim,GrannyModel=model,DestinationId=image.Id})
+                screen.ZA_Posed=true
                 return
             end
+        end
+        if screen.ZA_Posed then
+            screen.ZA_Posed=nil
+            local weapon=game.GetEquippedWeapon()
+            local trait=game.TraitData[game.GameState.LastWeaponUpgradeName[weapon]]
+            game.SetAnimation({Name=game.WeaponData[weapon].UpgradeScreenKitAnimation,
+                GrannyModel=trait.WeaponKitGrannyModel,DestinationId=image.Id})
         end
     end
     wrap("UpdateWeaponUpgradeButtons",function(base,screen,...)
