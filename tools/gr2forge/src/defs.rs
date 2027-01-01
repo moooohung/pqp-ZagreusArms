@@ -817,14 +817,15 @@ pub fn build(
             }
         }
         if let Some(ef) = &c.effects {
-            for (cname, spec) in &ef.clones {
+            for cname in ordered_clones(&ef.clones)? {
+                let spec = &ef.clones[cname];
                 // A clone may show frames no source definition refers to.
                 if let Some(f) = spec.overrides.get("FilePath").and_then(|v| v.as_str())
                     && f.starts_with("ZC\\")
                 {
                     files.insert(f.to_owned());
                 }
-                if done.insert((false, cname.clone())) {
+                if done.insert((false, cname.to_owned())) {
                     animation_rows.push(clone_entry(cname, spec));
                 }
             }
@@ -964,6 +965,35 @@ pub fn build(
     Ok(())
 }
 
+/// Emits clone parents before their children so AnimationData's single-pass InheritFrom resolves.
+fn ordered_clones(clones: &BTreeMap<String, CloneSpec>) -> Result<Vec<&str>> {
+    let mut out = Vec::with_capacity(clones.len());
+    let mut state: HashMap<&str, u8> = HashMap::with_capacity(clones.len());
+    fn visit<'a>(
+        name: &'a str,
+        clones: &'a BTreeMap<String, CloneSpec>,
+        state: &mut HashMap<&'a str, u8>,
+        out: &mut Vec<&'a str>,
+    ) -> Result<()> {
+        match state.get(name).copied() {
+            Some(2) => return Ok(()),
+            Some(1) => anyhow::bail!("clone inheritance cycle involving {name}"),
+            _ => {}
+        }
+        state.insert(name, 1);
+        if let Some((parent, _)) = clones.get_key_value(clones[name].inherit.as_str()) {
+            visit(parent.as_str(), clones, state, out)?;
+        }
+        state.insert(name, 2);
+        out.push(name);
+        Ok(())
+    }
+    for name in clones.keys() {
+        visit(name.as_str(), clones, &mut state, &mut out)?;
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -998,5 +1028,23 @@ mod tests {
         assert!(out.contains("CreateAnimations = ["));
         assert!(out.contains("Scale = 1.5"));
         assert!(out.contains("Name = \"SparkA\""));
+    }
+
+    #[test]
+    fn ordered_clones_emits_parents_before_children() {
+        let json = r#"{
+            "version": 1, "packages": [], "replace": {},
+            "clones": {
+                "ZM_BowSplitTrail_Zeus": {"inherit": "ZM_BowTrail_Zeus"},
+                "ZM_BowTrail_Zeus": {"inherit": "VanillaBase"},
+                "ZM_SpearSpinGodB_Zeus": {"inherit": "ZM_SpearSpinGod_Zeus"},
+                "ZM_SpearSpinGod_Zeus": {"inherit": "VanillaBase"}
+            }
+        }"#;
+        let ef: EffectsFile = serde_json::from_str(json).unwrap();
+        let order = ordered_clones(&ef.clones).unwrap();
+        let pos = |n: &str| order.iter().position(|&x| x == n).unwrap();
+        assert!(pos("ZM_BowTrail_Zeus") < pos("ZM_BowSplitTrail_Zeus"));
+        assert!(pos("ZM_SpearSpinGod_Zeus") < pos("ZM_SpearSpinGodB_Zeus"));
     }
 }
