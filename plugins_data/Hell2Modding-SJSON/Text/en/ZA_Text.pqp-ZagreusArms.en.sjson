@@ -5,7 +5,7 @@
       Id = "ZagreusSwordAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Stygius"
-      Description = "Attack with three slashes, and use Special for a circular Nova Smash."
+      Description = "Slash with {$Keywords.Attack} and smash with {$Keywords.Special}. {$Keywords.AttackEX} sends a piercing wave; {$Keywords.SpecialEX} leaves slowing ground."
     }
     {
       Id = "ZagreusSwordAspect_Shop"
@@ -25,7 +25,7 @@
       Id = "ZagreusSpearAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Varatha"
-      Description = "Attack for three thrusts or hold to spin, and use Special to throw and recall."
+      Description = "Thrust or spin with {$Keywords.Attack}, and throw {$Keywords.Special}. {$Keywords.AttackEX} sends a traveling blade; {$Keywords.SpecialEX} keeps cutting where it lands."
     }
     {
       Id = "ZagreusSpearAspect_Shop"
@@ -45,7 +45,7 @@
       Id = "ZagreusShieldAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Aegis"
-      Description = "Attack to bash or hold to block and rush, and Special throws a bouncing shield."
+      Description = "Bash or Bull Rush with {$Keywords.Attack}, and throw {$Keywords.Special}. {$Keywords.AttackEX} ends in a shock wave; {$Keywords.SpecialEX} sends two phantom shields."
     }
     {
       Id = "ZagreusShieldAspect_Shop"
@@ -65,7 +65,7 @@
       Id = "ZagreusBowAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Coronacht"
-      Description = "Hold Attack to draw a shot, and use Special to fire a fan of arrows."
+      Description = "Draw shots with {$Keywords.Attack}, and fire a fan with {$Keywords.Special}. {$Keywords.AttackEX} pierces and returns; {$Keywords.SpecialEX} homes on your marked foe."
     }
     {
       Id = "ZagreusBowAspect_Shop"
@@ -85,7 +85,7 @@
       Id = "ZagreusFistAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Malphon"
-      Description = "Attack with five swift blows, and use Special for a rising uppercut."
+      Description = "Punch rapidly with {$Keywords.Attack}, and uppercut with {$Keywords.Special}. {$Keywords.AttackEX} ends with a heavy blow; {$Keywords.SpecialEX} pulls foes in first."
     }
     {
       Id = "ZagreusFistAspect_Shop"
@@ -105,7 +105,7 @@
       Id = "ZagreusGunAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Exagryph"
-      Description = "Attack for rapid fire, and use Special to lob a grenade."
+      Description = "Rapid-fire {$Keywords.Attack} and lob {$Keywords.Special}. {$Keywords.AttackEX} fires a piercing shot after the last round; {$Keywords.SpecialEX} hovers and burns."
     }
     {
       Id = "ZagreusGunAspect_Shop"
@@ -125,368 +125,368 @@
     {
       Id = "ZA_SwordTwoComboTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Double Edge"
-      Description = "Your Attack is a fast two-strike combo that deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} damage per hit."
+      DisplayName = "Twin Slash"
+      Description = "Your {$Keywords.Attack} becomes a faster 2-strike sequence dealing {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}damage per hit."
     }
     {
       Id = "ZA_SwordSecondaryAreaDamageTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Nova Smash"
-      Description = "Your Special hits in a {#UpgradeFormat}{$TooltipData.ExtractData.AreaIncrease}{#Prev}% wider area and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      DisplayName = "Super Nova"
+      Description = "Your {$Keywords.SpecialSet} hit a {#UpgradeFormat}{$TooltipData.ExtractData.AreaIncrease}% {#Prev}wider area and deal {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_SwordHeavySecondStrikeTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "World Splitter"
-      Description = "Your Attack becomes a heavy chop that deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} damage."
+      Description = "Your {$Keywords.Attack} becomes a heavy chop dealing {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}damage."
     }
     {
       Id = "ZA_SwordSecondaryDoubleAttackTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Double Nova"
-      Description = "Your Special hits {#UpgradeFormat}{$TooltipData.ExtractData.Hits}{#Prev} times, but does not knock foes away."
+      Description = "Your {$Keywords.SpecialSet} hit {#UpgradeFormat}{$TooltipData.ExtractData.Hits} {#Prev}times, but no longer knock foes away."
     }
     {
       Id = "ZA_SwordHealthBufferDamageTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Piercing Wave"
-      Description = "Your Attack and Special deal {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage to Armor."
+      DisplayName = "Breaching Slash"
+      Description = "Your {$Keywords.AttackSet} and {$Keywords.SpecialSet} deal {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage to {$Keywords.Armor}."
     }
     {
       Id = "ZA_SwordDoubleDashAttackTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Double Dash-Strike"
-      Description = "Your Dash-Strike hits {#UpgradeFormat}{$TooltipData.ExtractData.Hits}{#Prev} times and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      DisplayName = "Double Edge"
+      Description = "Your {$Keywords.DashStrike} hits {#UpgradeFormat}{$TooltipData.ExtractData.Hits} {#Prev}times and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_SwordCriticalTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Cruel Thrust"
-      Description = "Your third Attack strike deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage with a {#UpgradeFormat}{$TooltipData.ExtractData.CritChance}{#Prev}% chance to be Critical."
+      Description = "The third strike in your {$Keywords.Attack} sequence deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage with {#UpgradeFormat}{$TooltipData.ExtractData.CritChance}% {#Prev}{$Keywords.Crit} chance."
     }
     {
       Id = "ZA_SwordBackstabTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Shadow Slash"
-      Description = "Your Attack deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage when striking foes from behind."
+      Description = "Your {$Keywords.AttackSet} deal {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage striking foes from behind."
     }
     {
       Id = "ZA_SwordCursedLifeStealTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Cursed Slash"
-      Description = "Your Attack restores {#UpgradeFormat}{$TooltipData.ExtractData.HealAmount}{#Prev} Health per hit, but you have {#UpgradeFormat}{$TooltipData.ExtractData.HealthPenalty}{#Prev}% less max Health."
+      Description = "Your {$Keywords.AttackSet} restore {#UpgradeFormat}{$TooltipData.ExtractData.HealAmount}{#Prev}{!Icons.Health} per hit, but reduce your max {!Icons.Health} by {#PenaltyFormat}{$TooltipData.ExtractData.HealthPenalty}%{#Prev}."
     }
     {
       Id = "ZA_SwordGoldDamageTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Hoarding Slash"
-      Description = "Your Attack and Special deal bonus damage equal to {#UpgradeFormat}{$TooltipData.ExtractData.GoldPercent}{#Prev}% of your current Gold."
+      Description = "Your {$Keywords.AttackSet} and {$Keywords.SpecialSet} deal bonus damage equal to {#UpgradeFormat}{$TooltipData.ExtractData.GoldPercent}% {#Prev}of your current {!Icons.Currency}."
     }
     {
       Id = "ZA_SpearReachAttack"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Extending Jab"
-      Description = "Your Attack has more range and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage to distant foes."
+      Description = "Your {$Keywords.Attack} has more range and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage to distant foes."
     }
     {
       Id = "ZA_SpearAutoAttack"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Flurry Jab"
-      Description = "Hold Attack to thrust rapidly, but you lose your Spin Attack."
+      Description = "Hold {$Keywords.Attack} to strike rapidly, but you cannot use your Spin Attack."
     }
     {
       Id = "ZA_SpearThrowExplode"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Exploding Launcher"
-      Description = "Your Special explodes on impact for {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} damage in an area, and you never need to recall it."
+      Description = "Your {$Keywords.Special} explodes on impact for {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}area damage and no longer needs to be recalled."
     }
     {
       Id = "ZA_SpearThrowBounce"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Chain Skewer"
-      Description = "Your Special bounces up to {#UpgradeFormat}{$TooltipData.ExtractData.Bounces}{#Prev} times, dealing +{#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease}{#Prev}% damage for each bounce."
+      Description = "Your {$Keywords.Special} bounces to up to {#UpgradeFormat}{$TooltipData.ExtractData.Bounces} {#Prev}foes, dealing {#UpgradeFormat}+{$TooltipData.ExtractData.DamageIncrease}% {#Prev}damage for each hit."
     }
     {
       Id = "ZA_SpearThrowPenetrate"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Breaching Skewer"
-      Description = "Your Special deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage to Armor."
+      Description = "Your {$Keywords.SpecialSet} deal {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage to {$Keywords.Armor}."
     }
     {
       Id = "ZA_SpearThrowCritical"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Vicious Skewer"
-      Description = "Your Special deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage, and recalling it has a {#UpgradeFormat}{$TooltipData.ExtractData.CritChance}{#Prev}% chance to be Critical."
+      Description = "Your {$Keywords.SpecialSet} deal {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage, and recalling the spear has {#UpgradeFormat}{$TooltipData.ExtractData.CritChance}% {#Prev}{$Keywords.Crit} chance."
     }
     {
       Id = "ZA_SpearSpinDamageRadius"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Massive Spin"
-      Description = "Your Spin Attack hits in a {#UpgradeFormat}{$TooltipData.ExtractData.AreaIncrease}{#Prev}% wider area and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      Description = "Your Spin Attack hits a {#UpgradeFormat}{$TooltipData.ExtractData.AreaIncrease}% {#Prev}wider area and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_SpearSpinChargeLevelTime"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Quick Spin"
-      Description = "Your Spin Attack charges and recovers {#UpgradeFormat}{$TooltipData.ExtractData.SpeedIncrease}{#Prev}% faster."
+      Description = "Your Spin Attack charges and recovers {#UpgradeFormat}{$TooltipData.ExtractData.SpeedIncrease}% {#Prev}faster."
     }
     {
       Id = "ZA_SpearDashMultiStrike"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Serrated Point"
-      Description = "Your Dash-Strike hits {#UpgradeFormat}{$TooltipData.ExtractData.Hits}{#Prev} times, but your Dash has {#UpgradeFormat}{$TooltipData.ExtractData.RangePenalty}{#Prev}% less range."
+      Description = "Your {$Keywords.DashStrike} hits {#UpgradeFormat}{$TooltipData.ExtractData.Hits} {#Prev}times, but your {$Keywords.Dash} has {#PenaltyFormat}{$TooltipData.ExtractData.RangePenalty}% {#Prev}less range."
     }
     {
       Id = "ZA_SpearThrowElectiveCharge"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Charged Skewer"
-      Description = "Hold your Special to throw farther and deal up to {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      Description = "Hold {$Keywords.Special} to throw farther and deal up to {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_SpearAttackPhalanxTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Triple Jab"
-      Description = "Your Attack strikes {#UpgradeFormat}{$TooltipData.ExtractData.Hits}{#Prev} times in a wider pattern."
+      Description = "Your {$Keywords.Attack} strikes {#UpgradeFormat}{$TooltipData.ExtractData.Hits} {#Prev}times in a spread pattern."
     }
     {
       Id = "ZA_ShieldDashAOETrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Pulverizing Blow"
-      Description = "Your Dash-Strike hits all around you and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      DisplayName = "Dashing Wallop"
+      Description = "Your {$Keywords.DashStrike} strikes in 3 directions and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_ShieldRushProjectileTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Charged Shot"
-      Description = "Instead of a Bull Rush, you fire a shot that deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} damage."
+      Description = "Your Bull Rush instead fires a shot that deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}damage."
     }
     {
       Id = "ZA_ShieldThrowFastTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Dashing Flight"
-      Description = "Your Special flies faster and bounces to {#UpgradeFormat}{$TooltipData.ExtractData.Bounces}{#Prev} more foes."
+      DisplayName = "Dread Flight"
+      Description = "Your {$Keywords.SpecialSet} fly faster and bounce to {#UpgradeFormat}+{$TooltipData.ExtractData.Bounces} {#Prev}foes."
     }
     {
       Id = "ZA_ShieldThrowCatchExplode"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Explosive Return"
-      Description = "When your Special returns, it bursts around you for {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} damage."
+      Description = "Catching your {$Keywords.SpecialSet} deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}damage to surrounding foes."
     }
     {
       Id = "ZA_ShieldChargeHealthBufferTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Breaching Rush"
-      Description = "Your Bull Rush deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage to Armor."
+      Description = "Your Bull Rush deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage to {$Keywords.Armor}."
     }
     {
       Id = "ZA_ShieldChargeSpeedTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Sudden Rush"
-      Description = "Your Bull Rush charges {#UpgradeFormat}{$TooltipData.ExtractData.SpeedIncrease}{#Prev}% faster."
+      Description = "Your Bull Rush charges {#UpgradeFormat}{$TooltipData.ExtractData.SpeedIncrease}% {#Prev}faster."
     }
     {
       Id = "ZA_ShieldBashDamageTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Unyielding Bash"
-      Description = "Your Attack hits {#UpgradeFormat}{$TooltipData.ExtractData.Hits}{#Prev} times, but does not knock foes away."
+      DisplayName = "Pulverizing Blow"
+      Description = "Your {$Keywords.Attack} hits {#UpgradeFormat}{$TooltipData.ExtractData.Hits} {#Prev}times, but no longer knocks foes away."
     }
     {
       Id = "ZA_ShieldPerfectRushTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Minotaur Rush"
-      Description = "Release your Bull Rush just as it is charged to deal {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      Description = "Releasing your Bull Rush as a {$Keywords.PowerShot} deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_ShieldThrowElectiveCharge"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Charged Flight"
-      Description = "Hold your Special to deal up to {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      Description = "Hold {$Keywords.Special} to deal up to {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_BowDoubleShotTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Twin Shot"
-      Description = "Your Attack fires {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}{#Prev} arrows side by side, but has {#UpgradeFormat}{$TooltipData.ExtractData.RangePenalty}{#Prev}% less range."
+      Description = "Your {$Keywords.Attack} fires {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles} {#Prev}arrows side by side, but has {#PenaltyFormat}{$TooltipData.ExtractData.RangePenalty}% {#Prev}less range."
     }
     {
       Id = "ZA_BowLongRangeDamageTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Sniper Shot"
-      Description = "Your Attack deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage to distant foes."
+      Description = "Your {$Keywords.Attack} deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage to distant foes."
     }
     {
       Id = "ZA_BowSlowChargeDamageTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Explosive Shot"
-      Description = "Your Attack deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage in an area, but takes {#UpgradeFormat}{$TooltipData.ExtractData.ChargePenalty}{#Prev}% longer to charge."
+      Description = "Your {$Keywords.Attack} deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage in an area, but takes {#PenaltyFormat}{$TooltipData.ExtractData.ChargePenalty}% {#Prev}longer to charge."
     }
     {
       Id = "ZA_BowTapFireTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Flurry Shot"
-      Description = "Hold Attack to shoot rapidly, but you cannot charge your shots."
+      Description = "Hold {$Keywords.Attack} to fire rapidly, but you cannot charge shots or use {$Keywords.PowerShot}."
     }
     {
       Id = "ZA_BowPenetrationTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Piercing Volley"
-      Description = "Your Special pierces foes and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage to Armor."
+      Description = "Your {$Keywords.Special} pierces foes and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage to {$Keywords.Armor}."
     }
     {
       Id = "ZA_BowPowerShotTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Perfect Shot"
-      Description = "Your Power Shot is {#UpgradeFormat}{$TooltipData.ExtractData.WindowIncrease}{#Prev}% easier to time and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      Description = "Your {$Keywords.PowerShot} is {#UpgradeFormat}{$TooltipData.ExtractData.WindowIncrease}% {#Prev}easier to time and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_BowSecondaryBarrageTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Relentless Volley"
-      Description = "Your Special fires {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}{#Prev} more arrows."
+      Description = "Your {$Keywords.Special} fires {#UpgradeFormat}+{$TooltipData.ExtractData.Projectiles} {#Prev}arrows."
     }
     {
       Id = "ZA_BowTripleShotTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Triple Shot"
-      Description = "Your Attack fires {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}{#Prev} arrows in a spread."
+      Description = "Your {$Keywords.Attack} fires {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles} {#Prev}arrows in a spread pattern."
     }
     {
       Id = "ZA_BowSecondaryFocusedFireTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Charged Volley"
-      Description = "Hold your Special to focus the volley and deal up to {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      Description = "Hold {$Keywords.Special} to narrow the volley and deal up to {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_BowChainShotTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Chain Shot"
-      Description = "Your Attack bounces up to {#UpgradeFormat}{$TooltipData.ExtractData.Bounces}{#Prev} times, dealing +{#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease}{#Prev}% damage for each bounce."
+      Description = "Your {$Keywords.Attack} bounces to up to {#UpgradeFormat}{$TooltipData.ExtractData.Bounces} {#Prev}foes, dealing {#UpgradeFormat}+{$TooltipData.ExtractData.DamageIncrease}% {#Prev}damage for each hit."
     }
     {
       Id = "ZA_BowCloseAttackTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Point-Blank Shot"
-      Description = "Your Attack deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage to nearby foes."
+      Description = "Your {$Keywords.Attack} deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage to nearby foes."
     }
     {
       Id = "ZA_FistReachAttackTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Long Knuckle"
-      Description = "Your Attack has more range and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      Description = "Your {$Keywords.AttackSet} have more range and deal {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_FistDashAttackHealthBufferTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Breaching Cross"
-      Description = "Your Dash-Strike pierces and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage to Armor."
+      Description = "Your {$Keywords.DashStrike} pierces and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage to {$Keywords.Armor}."
     }
     {
       Id = "ZA_FistDoubleDashSpecialTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Explosive Upper"
-      Description = "Your Dash-Special hits all around you and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      Description = "Your Dash-Special deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage in an area."
     }
     {
       Id = "ZA_FistChargeSpecialTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Colossus Upper"
-      Description = "Hold your Special to lunge farther and deal up to {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage."
+      DisplayName = "Flying Cutter"
+      Description = "Hold {$Keywords.Special} for longer range and up to {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage."
     }
     {
       Id = "ZA_FistConsecutiveAttackTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Concentrated Knuckle"
-      Description = "Your Attack deals +{#UpgradeFormat}{$TooltipData.ExtractData.DamageBonus}{#Prev} damage for each uninterrupted hit to a foe."
+      Description = "Your {$Keywords.Attack} deals {#UpgradeFormat}+{$TooltipData.ExtractData.DamageBonus} {#Prev}damage for each uninterrupted hit to a foe."
     }
     {
       Id = "ZA_FistSpecialFireballTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Kinetic Launcher"
-      Description = "Your Special becomes a charged shot that deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} damage, or {#UpgradeFormat}{$TooltipData.ExtractData.PerfectIncrease:P}{#Prev} with perfect timing."
+      Description = "Your {$Keywords.Special} becomes a charged shot dealing {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}damage, or {#UpgradeFormat}{$TooltipData.ExtractData.PerfectIncrease:P} {#Prev}as a {$Keywords.PowerShotSpecial}."
     }
     {
       Id = "ZA_FistHeavyAttackTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Heavy Knuckle"
-      Description = "Your Attack becomes a slower 3-hit combo that deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} damage per hit."
+      Description = "Your {$Keywords.Attack} becomes a slower 3-hit sequence dealing {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}damage per hit."
     }
     {
       Id = "ZA_FistAttackDefenseTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Draining Cutter"
-      Description = "While you use your Attack or Special, you take {#UpgradeFormat}{$TooltipData.ExtractData.DamageReduction}{#Prev}% less damage."
+      DisplayName = "Colossus Knuckle"
+      Description = "While using your {$Keywords.AttackSet} or {$Keywords.SpecialSet}, you take {#UpgradeFormat}{$TooltipData.ExtractData.DamageReduction}% {#Prev}less damage."
     }
     {
       Id = "ZA_FistKillTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Draining Upper"
-      Description = "Whenever your Special slays a foe, restore {#UpgradeFormat}{$TooltipData.ExtractData.HealAmount}{#Prev}% Health."
+      DisplayName = "Draining Cutter"
+      Description = "Whenever your {$Keywords.Special} slays a foe, restore {#UpgradeFormat}{$TooltipData.ExtractData.HealAmount}%{#Prev}{!Icons.Health}."
     }
     {
       Id = "ZA_GunMinigunTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Flurry Fire"
-      Description = "Your Attack is faster and holds +{#UpgradeFormat}{$TooltipData.ExtractData.AmmoBonus}{#Prev} shots, but is less accurate."
+      Description = "Your {$Keywords.Attack} fires faster and holds {#UpgradeFormat}+{$TooltipData.ExtractData.AmmoBonus} {#Prev}Ammo, but is less accurate."
     }
     {
       Id = "ZA_GunShotgunTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Spread Fire"
-      Description = "Your Attack becomes a short blast that deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} damage in an area, but holds {#UpgradeFormat}{$TooltipData.ExtractData.AmmoPenalty}{#Prev} fewer shots."
+      Description = "Your {$Keywords.Attack} becomes a short-range blast dealing {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}area damage, but holds {#PenaltyFormat}{$TooltipData.ExtractData.AmmoPenalty} {#Prev}fewer Ammo."
     }
     {
       Id = "ZA_GunExplodingSecondaryTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Rocket Bomb"
-      Description = "Your Special becomes a rocket that deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} damage in an area."
+      Description = "Your {$Keywords.SpecialSet} become straight-flying rockets dealing {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}area damage."
     }
     {
       Id = "ZA_GunGrenadeFastTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Triple Bomb"
-      Description = "You can use your Special {#UpgradeFormat}{$TooltipData.ExtractData.ClipSize}{#Prev} times in rapid succession."
+      Description = "You can fire your {$Keywords.Special} {#UpgradeFormat}{$TooltipData.ExtractData.ClipSize} {#Prev}times in rapid succession."
     }
     {
       Id = "ZA_GunArmorPenerationTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Piercing Fire"
-      Description = "Your Attack pierces foes and deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage to Armor."
+      Description = "Your {$Keywords.AttackSet} pierce foes and deal {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage to {$Keywords.Armor}."
     }
     {
       Id = "ZA_GunInfiniteAmmoTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Delta Chamber"
-      Description = "Your Attack is a {#UpgradeFormat}{$TooltipData.ExtractData.ClipSize}{#Prev}-round burst, and you never have to reload."
+      Description = "Your {$Keywords.Attack} fires a {#UpgradeFormat}{$TooltipData.ExtractData.ClipSize}-round {#Prev}burst, and you never need to reload."
     }
     {
       Id = "ZA_GunGrenadeClusterTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Cluster Bomb"
-      Description = "Your Special fires a spread of {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}{#Prev} bombs, but each deals {#UpgradeFormat}{$TooltipData.ExtractData.DamagePenalty}{#Prev}% less damage."
+      Description = "Your {$Keywords.SpecialSet} fire a spread of {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles} {#Prev}bombs, but each deals {#PenaltyFormat}{$TooltipData.ExtractData.DamagePenalty}% {#Prev}less damage."
     }
     {
       Id = "ZA_GunGrenadeDropTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Hazard Bomb"
-      Description = "Your Special deals {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage in a {#UpgradeFormat}{$TooltipData.ExtractData.AreaIncrease}{#Prev}% wider area, but can hurt you."
+      Description = "Your {$Keywords.SpecialSet} deal {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage in a {#UpgradeFormat}{$TooltipData.ExtractData.AreaIncrease}% {#Prev}wider area, but can damage you."
     }
     {
       Id = "ZA_GunHeavyBulletTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Explosive Fire"
-      Description = "Your Attack explodes, damaging foes around its target."
+      Description = "Your {$Keywords.Attack} explodes, dealing damage in an area around its target."
     }
     {
       Id = "ZA_GunChainShotTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Ricochet Fire"
-      Description = "Your Attack bounces to {#UpgradeFormat}{$TooltipData.ExtractData.Bounces}{#Prev} other foe."
+      Description = "Your {$Keywords.Attack} bounces to {#UpgradeFormat}+{$TooltipData.ExtractData.Bounces} {#Prev}foe."
     }
     {
       Id = "ZA_GunHomingBulletTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Seeking Fire"
-      Description = "Your Attack seeks foes, with {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} damage and {#UpgradeFormat}{$TooltipData.ExtractData.RangeIncrease}{#Prev}% more range."
+      Description = "Your {$Keywords.AttackSet} seek foes, with {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}damage and {#UpgradeFormat}+{$TooltipData.ExtractData.RangeIncrease}% {#Prev}range."
     }
   ]
 }

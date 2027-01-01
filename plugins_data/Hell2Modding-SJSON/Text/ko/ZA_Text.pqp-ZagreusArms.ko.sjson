@@ -5,7 +5,7 @@
       Id = "ZagreusSwordAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "스티기우스 양상"
-      Description = "공격으로 3연속 베기를 하고, 기술로 주위 지면을 내려칩니다."
+      Description = "{$Keywords.Attack}으로 3연속 베고, {$Keywords.Special}로 주위를 내려칩니다. {$Keywords.AttackEX}은 관통 검기를 날리고, {$Keywords.SpecialEX}은 감속 지대를 남깁니다."
     }
     {
       Id = "ZagreusSwordAspect_Shop"
@@ -25,7 +25,7 @@
       Id = "ZagreusSpearAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "바라타 양상"
-      Description = "공격으로 3연속 찌르기나 길게 눌러 회전하고, 기술로 창을 던져 회수합니다."
+      Description = "{$Keywords.Attack}으로 찌르거나 회전하고, {$Keywords.Special}로 창을 던져 회수합니다. {$Keywords.AttackEX}은 회전 칼날을 날리고, {$Keywords.SpecialEX}은 꽂힌 자리에서 계속 벱니다."
     }
     {
       Id = "ZagreusSpearAspect_Shop"
@@ -45,7 +45,7 @@
       Id = "ZagreusShieldAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "아이기스 양상"
-      Description = "공격으로 치거나 길게 눌러 막고 돌진하며, 기술로 튕기는 방패를 던집니다."
+      Description = "{$Keywords.Attack}으로 치거나 막고 돌진하며, {$Keywords.Special}로 튕기는 방패를 던집니다. {$Keywords.AttackEX}은 충격파로 마무리하고, {$Keywords.SpecialEX}은 환영 방패 둘을 함께 날립니다."
     }
     {
       Id = "ZagreusShieldAspect_Shop"
@@ -65,7 +65,7 @@
       Id = "ZagreusBowAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "코로나흐트 양상"
-      Description = "공격을 길게 눌러 시위를 당겨 쏘고, 기술로 부채꼴 화살을 발사합니다."
+      Description = "{$Keywords.Attack}으로 시위를 당겨 쏘고, {$Keywords.Special}로 부채꼴 화살을 날립니다. {$Keywords.AttackEX}은 관통 후 돌아오고, {$Keywords.SpecialEX}은 표식이 남은 적을 쫓아갑니다."
     }
     {
       Id = "ZagreusBowAspect_Shop"
@@ -85,7 +85,7 @@
       Id = "ZagreusFistAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "말폰 양상"
-      Description = "공격으로 빠른 5연타를 가하고, 기술로 치솟는 어퍼컷을 날립니다."
+      Description = "{$Keywords.Attack}으로 5연타를 가하고, {$Keywords.Special}로 어퍼컷을 날립니다. {$Keywords.AttackEX}은 연타 끝에 강타를 꽂고, {$Keywords.SpecialEX}은 적을 끌어당긴 뒤 올려칩니다."
     }
     {
       Id = "ZagreusFistAspect_Shop"
@@ -105,7 +105,7 @@
       Id = "ZagreusGunAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "엑사그리프 양상"
-      Description = "공격으로 탄환을 연사하고, 기술로 유탄을 포물선으로 발사합니다."
+      Description = "{$Keywords.Attack}으로 탄환을 연사하고, {$Keywords.Special}로 유탄을 쏩니다. {$Keywords.AttackEX}은 마지막 탄 뒤 관통탄을 쏘고, {$Keywords.SpecialEX}은 공중에 떠서 주위를 태운 뒤 터집니다."
     }
     {
       Id = "ZagreusGunAspect_Shop"
@@ -125,368 +125,368 @@
     {
       Id = "ZA_SwordTwoComboTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "쌍날 베기"
-      Description = "공격이 회당 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} 피해를 주는 빠른 2연속 베기로 바뀝니다."
+      DisplayName = "쌍연 베기"
+      Description = "{$Keywords.Attack}이 회당 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}피해를 주는 빠른 2연속 베기로 바뀝니다."
     }
     {
       Id = "ZA_SwordSecondaryAreaDamageTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "초신성 강타"
-      Description = "기술 범위가 {#UpgradeFormat}{$TooltipData.ExtractData.AreaIncrease}{#Prev}% 넓어지고 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      DisplayName = "초신성"
+      Description = "{$Keywords.SpecialSet} 범위가 {#UpgradeFormat}+{$TooltipData.ExtractData.AreaIncrease}% {#Prev}넓어지고 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_SwordHeavySecondStrikeTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "세계 가르기"
-      Description = "공격이 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} 피해를 주는 묵직한 내려치기로 바뀝니다."
+      Description = "{$Keywords.Attack}이 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}피해를 주는 묵직한 내려치기로 바뀝니다."
     }
     {
       Id = "ZA_SwordSecondaryDoubleAttackTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "이중 초신성"
-      Description = "기술이 {#UpgradeFormat}{$TooltipData.ExtractData.Hits}{#Prev}번 적중하지만 적을 밀어내지 않습니다."
+      Description = "{$Keywords.SpecialSet}이 {#UpgradeFormat}{$TooltipData.ExtractData.Hits}번 {#Prev}타격하지만, 적을 밀쳐내지 않습니다."
     }
     {
       Id = "ZA_SwordHealthBufferDamageTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "관통의 검기"
-      Description = "공격과 기술이 방어구에 주는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      DisplayName = "방벽 가르기"
+      Description = "{$Keywords.AttackSet}과 {$Keywords.SpecialSet}이 {$Keywords.Armor}에 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_SwordDoubleDashAttackTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "이중 돌진 베기"
-      Description = "돌진 공격이 {#UpgradeFormat}{$TooltipData.ExtractData.Hits}{#Prev}번 적중하고 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      DisplayName = "양날 베기"
+      Description = "{$Keywords.DashStrike}이 {#UpgradeFormat}{$TooltipData.ExtractData.Hits}번 {#Prev}타격하고 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_SwordCriticalTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "잔혹한 찌르기"
-      Description = "세 번째 공격의 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘고 치명타 확률이 {#UpgradeFormat}{$TooltipData.ExtractData.CritChance}{#Prev}%가 됩니다."
+      Description = "{$Keywords.Attack}의 세 번째 타격이 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}주고 {#UpgradeFormat}{$TooltipData.ExtractData.CritChance}% {#Prev}확률로 {$Keywords.Crit}가 됩니다."
     }
     {
       Id = "ZA_SwordBackstabTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "그림자 베기"
-      Description = "등 뒤에서 적중한 공격의 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "{$Keywords.AttackSet}으로 배후 타격 시 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_SwordCursedLifeStealTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "저주받은 베기"
-      Description = "공격이 적중할 때마다 체력을 {#UpgradeFormat}{$TooltipData.ExtractData.HealAmount}{#Prev} 회복하지만 최대 체력이 {#UpgradeFormat}{$TooltipData.ExtractData.HealthPenalty}{#Prev}% 줄어듭니다."
+      Description = "{$Keywords.AttackSet}이 적중할 때마다 {#UpgradeFormat}{$TooltipData.ExtractData.HealAmount}{#Prev}{!Icons.Health} 회복하지만, 최대 {!Icons.Health}이 {#PenaltyFormat}{$TooltipData.ExtractData.HealthPenalty}% {#Prev}줄어듭니다."
     }
     {
       Id = "ZA_SwordGoldDamageTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "축재의 베기"
-      Description = "공격과 기술이 보유한 금화의 {#UpgradeFormat}{$TooltipData.ExtractData.GoldPercent}{#Prev}%만큼 추가 피해를 줍니다."
+      Description = "{$Keywords.AttackSet}과 {$Keywords.SpecialSet}이 보유한 {!Icons.Currency}의 {#UpgradeFormat}{$TooltipData.ExtractData.GoldPercent}%{#Prev}만큼 추가 피해를 줍니다."
     }
     {
       Id = "ZA_SpearReachAttack"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "뻗어 가는 찌르기"
-      Description = "공격 사거리가 늘고 멀리 있는 적에게 주는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      DisplayName = "내뻗는 찌르기"
+      Description = "{$Keywords.Attack}의 사거리가 늘어나고 멀리 떨어진 적에게 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_SpearAutoAttack"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "연속 찌르기"
-      Description = "공격을 길게 누르면 빠르게 찌르지만 회전 공격을 쓸 수 없습니다."
+      DisplayName = "연타 찌르기"
+      Description = "{$Keywords.Attack}을 길게 눌러 빠르게 찌르지만, 회전 공격은 쓸 수 없습니다."
     }
     {
       Id = "ZA_SpearThrowExplode"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "폭발하는 창"
-      Description = "기술이 적중 지점에서 폭발해 범위에 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} 피해를 주며 창을 회수할 필요가 없습니다."
+      DisplayName = "폭발 투창"
+      Description = "{$Keywords.Special}이 적중 시 폭발해 범위에 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}피해를 주며 회수할 필요가 없습니다."
     }
     {
       Id = "ZA_SpearThrowBounce"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "연쇄 꿰기"
-      Description = "기술이 최대 {#UpgradeFormat}{$TooltipData.ExtractData.Bounces}{#Prev}번 튕기며 튕길 때마다 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease}{#Prev}% 늘어납니다."
+      Description = "{$Keywords.Special}이 최대 {#UpgradeFormat}{$TooltipData.ExtractData.Bounces}번 {#Prev}튕기며, 튕길 때마다 피해량이 {#UpgradeFormat}+{$TooltipData.ExtractData.DamageIncrease}% {#Prev}증가합니다."
     }
     {
       Id = "ZA_SpearThrowPenetrate"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "파갑 꿰기"
-      Description = "기술이 방어구에 주는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      DisplayName = "방벽 꿰기"
+      Description = "{$Keywords.SpecialSet}이 {$Keywords.Armor}에 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_SpearThrowCritical"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "흉포한 꿰기"
-      Description = "기술 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘고 창을 회수할 때 치명타 확률이 {#UpgradeFormat}{$TooltipData.ExtractData.CritChance}{#Prev}%가 됩니다."
+      Description = "{$Keywords.SpecialSet}이 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}주고, 창 회수 시 {#UpgradeFormat}{$TooltipData.ExtractData.CritChance}% {#Prev}확률로 {$Keywords.Crit}가 됩니다."
     }
     {
       Id = "ZA_SpearSpinDamageRadius"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "거대한 회전"
-      Description = "회전 공격 범위가 {#UpgradeFormat}{$TooltipData.ExtractData.AreaIncrease}{#Prev}% 넓어지고 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "회전 공격의 범위가 {#UpgradeFormat}+{$TooltipData.ExtractData.AreaIncrease}% {#Prev}넓어지고 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_SpearSpinChargeLevelTime"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "신속한 회전"
-      Description = "회전 공격의 충전과 회복이 {#UpgradeFormat}{$TooltipData.ExtractData.SpeedIncrease}{#Prev}% 빨라집니다."
+      Description = "회전 공격의 충전과 후속 동작이 {#UpgradeFormat}{$TooltipData.ExtractData.SpeedIncrease}% {#Prev}빨라집니다."
     }
     {
       Id = "ZA_SpearDashMultiStrike"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "톱니 창끝"
-      Description = "돌진 공격이 {#UpgradeFormat}{$TooltipData.ExtractData.Hits}{#Prev}번 적중하지만 돌진 거리가 {#UpgradeFormat}{$TooltipData.ExtractData.RangePenalty}{#Prev}% 줄어듭니다."
+      Description = "{$Keywords.DashStrike}이 {#UpgradeFormat}{$TooltipData.ExtractData.Hits}번 {#Prev}타격하지만, {$Keywords.Dash} 거리가 {#PenaltyFormat}{$TooltipData.ExtractData.RangePenalty}% {#Prev}줄어듭니다."
     }
     {
       Id = "ZA_SpearThrowElectiveCharge"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "충전 꿰기"
-      Description = "기술을 길게 누르면 더 멀리 던지고 피해가 최대 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "{$Keywords.Special}을 길게 누르면 더 멀리 던지고 피해를 최대 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_SpearAttackPhalanxTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "삼중 찌르기"
-      Description = "공격이 넓게 퍼지며 {#UpgradeFormat}{$TooltipData.ExtractData.Hits}{#Prev}번 적중합니다."
+      Description = "{$Keywords.Attack}이 넓게 퍼지며 {#UpgradeFormat}{$TooltipData.ExtractData.Hits}번 {#Prev}타격합니다."
     }
     {
       Id = "ZA_ShieldDashAOETrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "분쇄 일격"
-      Description = "돌진 공격이 주위를 모두 때리고 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      DisplayName = "돌진 강타"
+      Description = "{$Keywords.DashStrike}이 세 방향으로 타격하고 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_ShieldRushProjectileTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "충전 사격"
-      Description = "방패 돌진 대신 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} 피해를 주는 탄을 쏩니다."
+      Description = "방패 돌진 대신 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}피해를 주는 탄을 발사합니다."
     }
     {
       Id = "ZA_ShieldThrowFastTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "질주하는 방패"
-      Description = "기술이 더 빠르게 날아가고 적 {#UpgradeFormat}{$TooltipData.ExtractData.Bounces}{#Prev}명에게 더 튕깁니다."
+      DisplayName = "공포의 투척"
+      Description = "{$Keywords.SpecialSet}이 더 빠르게 날아가고 적 {#UpgradeFormat}+{$TooltipData.ExtractData.Bounces}명{#Prev}에게 튕깁니다."
     }
     {
       Id = "ZA_ShieldThrowCatchExplode"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "폭발 귀환"
-      Description = "기술이 돌아올 때 주위에 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} 피해를 줍니다."
+      Description = "{$Keywords.SpecialSet}이 돌아올 때 주변에 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}피해를 줍니다."
     }
     {
       Id = "ZA_ShieldChargeHealthBufferTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "파갑 돌진"
-      Description = "방패 돌진이 방어구에 주는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      DisplayName = "방벽 돌진"
+      Description = "방패 돌진이 {$Keywords.Armor}에 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_ShieldChargeSpeedTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "급습 돌진"
-      Description = "방패 돌진이 {#UpgradeFormat}{$TooltipData.ExtractData.SpeedIncrease}{#Prev}% 빠르게 충전됩니다."
+      Description = "방패 돌진이 {#UpgradeFormat}{$TooltipData.ExtractData.SpeedIncrease}% {#Prev}빠르게 충전됩니다."
     }
     {
       Id = "ZA_ShieldBashDamageTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "굽히지 않는 강타"
-      Description = "공격이 {#UpgradeFormat}{$TooltipData.ExtractData.Hits}{#Prev}번 적중하지만 적을 밀어내지 않습니다."
+      DisplayName = "분쇄 강타"
+      Description = "{$Keywords.Attack}이 {#UpgradeFormat}{$TooltipData.ExtractData.Hits}번 {#Prev}타격하지만, 적을 밀쳐내지 않습니다."
     }
     {
       Id = "ZA_ShieldPerfectRushTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "미노타우로스 돌진"
-      Description = "방패 돌진을 충전이 끝난 순간 놓으면 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "방패 돌진을 {$Keywords.PowerShot}으로 발사하면 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_ShieldThrowElectiveCharge"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "충전 투척"
-      Description = "기술을 길게 누르면 피해가 최대 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "{$Keywords.Special}을 길게 누르면 피해를 최대 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_BowDoubleShotTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "쌍발 사격"
-      Description = "공격이 화살 {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}{#Prev}발을 나란히 쏘지만 사거리가 {#UpgradeFormat}{$TooltipData.ExtractData.RangePenalty}{#Prev}% 줄어듭니다."
+      Description = "{$Keywords.Attack}이 화살 {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}발{#Prev}을 나란히 쏘지만, 사거리가 {#PenaltyFormat}{$TooltipData.ExtractData.RangePenalty}% {#Prev}줄어듭니다."
     }
     {
       Id = "ZA_BowLongRangeDamageTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "저격"
-      Description = "공격이 멀리 있는 적에게 주는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      DisplayName = "저격 사격"
+      Description = "{$Keywords.Attack}이 멀리 떨어진 적에게 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_BowSlowChargeDamageTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "폭발 사격"
-      Description = "공격이 범위에 피해를 주고 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘지만 충전 시간이 {#UpgradeFormat}{$TooltipData.ExtractData.ChargePenalty}{#Prev}% 길어집니다."
+      Description = "{$Keywords.Attack}이 범위에 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}주지만, 충전 시간이 {#PenaltyFormat}{$TooltipData.ExtractData.ChargePenalty}% {#Prev}길어집니다."
     }
     {
       Id = "ZA_BowTapFireTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "연속 사격"
-      Description = "공격을 길게 누르면 빠르게 연사하지만 충전할 수 없습니다."
+      Description = "{$Keywords.Attack}을 길게 눌러 빠르게 연사하지만, 충전과 {$Keywords.PowerShot}은 쓸 수 없습니다."
     }
     {
       Id = "ZA_BowPenetrationTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "관통 일제 사격"
-      Description = "기술이 적을 관통하고 방어구에 주는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "{$Keywords.Special}이 적을 관통하고 {$Keywords.Armor}에 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_BowPowerShotTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "완벽한 사격"
-      Description = "정확한 사격의 판정 시간이 {#UpgradeFormat}{$TooltipData.ExtractData.WindowIncrease}{#Prev}% 길어지고 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "{$Keywords.PowerShot} 판정이 {#UpgradeFormat}{$TooltipData.ExtractData.WindowIncrease}% {#Prev}넉넉해지고 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_BowSecondaryBarrageTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "끈질긴 일제 사격"
-      Description = "기술이 화살을 {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}{#Prev}발 더 쏩니다."
+      Description = "{$Keywords.Special}이 화살을 {#UpgradeFormat}+{$TooltipData.ExtractData.Projectiles}발 {#Prev}더 쏩니다."
     }
     {
       Id = "ZA_BowTripleShotTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "삼발 사격"
-      Description = "공격이 화살 {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}{#Prev}발을 부채꼴로 쏩니다."
+      Description = "{$Keywords.Attack}이 화살 {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}발{#Prev}을 부채꼴로 쏩니다."
     }
     {
       Id = "ZA_BowSecondaryFocusedFireTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "충전 일제 사격"
-      Description = "기술을 길게 누르면 화살이 모이고 피해가 최대 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "{$Keywords.Special}을 길게 누르면 화살이 모이고 피해를 최대 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_BowChainShotTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "연쇄 사격"
-      Description = "공격이 최대 {#UpgradeFormat}{$TooltipData.ExtractData.Bounces}{#Prev}번 튕기며 튕길 때마다 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease}{#Prev}% 늘어납니다."
+      Description = "{$Keywords.Attack}이 최대 {#UpgradeFormat}{$TooltipData.ExtractData.Bounces}번 {#Prev}튕기며, 튕길 때마다 피해량이 {#UpgradeFormat}+{$TooltipData.ExtractData.DamageIncrease}% {#Prev}증가합니다."
     }
     {
       Id = "ZA_BowCloseAttackTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "근접 사격"
-      Description = "공격이 가까이 있는 적에게 주는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "{$Keywords.Attack}이 가까운 적에게 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_FistReachAttackTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "긴 주먹"
-      Description = "공격 사거리가 늘고 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "{$Keywords.AttackSet}의 사거리가 늘어나고 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_FistDashAttackHealthBufferTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "파갑 주먹"
-      Description = "돌진 공격이 관통하고 방어구에 주는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      DisplayName = "방벽 강타"
+      Description = "{$Keywords.DashStrike}이 방어를 무시하고 {$Keywords.Armor}에 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_FistDoubleDashSpecialTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "폭발 어퍼컷"
-      Description = "돌진 기술이 주위를 모두 때리고 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "돌진 기술이 범위에 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_FistChargeSpecialTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "거신 어퍼컷"
-      Description = "기술을 길게 누르면 더 멀리 파고들고 피해가 최대 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      DisplayName = "비상 어퍼컷"
+      Description = "{$Keywords.Special}을 길게 누르면 더 멀리 도약하고 피해를 최대 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_FistConsecutiveAttackTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "집중된 주먹"
-      Description = "같은 적을 끊김 없이 때릴 때마다 공격 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageBonus}{#Prev} 늘어납니다."
+      DisplayName = "집중 주먹"
+      Description = "{$Keywords.Attack}이 같은 적에게 끊김 없이 적중할 때마다 피해가 {#UpgradeFormat}+{$TooltipData.ExtractData.DamageBonus} {#Prev}오릅니다."
     }
     {
       Id = "ZA_FistSpecialFireballTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "충격파 발사"
-      Description = "기술이 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} 피해를 주는 충전 탄으로 바뀌며 정확한 순간에 놓으면 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.PerfectIncrease:P}{#Prev} 늘어납니다."
+      Description = "{$Keywords.Special}이 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}피해를 주는 충전 탄으로 바뀌며, {$Keywords.PowerShotSpecial} 시 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.PerfectIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_FistHeavyAttackTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "묵직한 주먹"
-      Description = "공격이 회당 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} 피해를 주는 느린 3연타로 바뀝니다."
+      Description = "{$Keywords.Attack}이 회당 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}피해를 주는 느린 3연타로 바뀝니다."
     }
     {
       Id = "ZA_FistAttackDefenseTrait"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "강철 주먹"
-      Description = "공격이나 기술을 쓰는 동안 받는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageReduction}{#Prev}% 줄어듭니다."
+      DisplayName = "거신의 주먹"
+      Description = "{$Keywords.AttackSet}이나 {$Keywords.SpecialSet} 사용 중에 받는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageReduction}% {#Prev}줄어듭니다."
     }
     {
       Id = "ZA_FistKillTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "흡혈 어퍼컷"
-      Description = "기술로 적을 처치할 때마다 체력을 {#UpgradeFormat}{$TooltipData.ExtractData.HealAmount}{#Prev}% 회복합니다."
+      Description = "{$Keywords.Special}로 적을 처치하면 {!Icons.Health}을 {#UpgradeFormat}{$TooltipData.ExtractData.HealAmount}% {#Prev}회복합니다."
     }
     {
       Id = "ZA_GunMinigunTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "난사"
-      Description = "공격이 빨라지고 탄이 {#UpgradeFormat}{$TooltipData.ExtractData.AmmoBonus}{#Prev}발 늘지만 명중률이 낮아집니다."
+      Description = "{$Keywords.Attack}이 빨라지고 탄창이 {#UpgradeFormat}+{$TooltipData.ExtractData.AmmoBonus}발 {#Prev}늘어나지만, 명중률이 낮아집니다."
     }
     {
       Id = "ZA_GunShotgunTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "확산 사격"
-      Description = "공격이 범위에 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} 피해를 주는 근거리 사격으로 바뀌지만 탄이 {#UpgradeFormat}{$TooltipData.ExtractData.AmmoPenalty}{#Prev}발 줄어듭니다."
+      Description = "{$Keywords.Attack}이 범위에 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}피해를 주는 근거리 사격으로 바뀌지만, 탄창이 {#PenaltyFormat}{$TooltipData.ExtractData.AmmoPenalty}발 {#Prev}줄어듭니다."
     }
     {
       Id = "ZA_GunExplodingSecondaryTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "로켓 폭탄"
-      Description = "기술이 범위에 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue}{#Prev} 피해를 주는 로켓으로 바뀝니다."
+      Description = "{$Keywords.SpecialSet}이 범위에 {#UpgradeFormat}{$TooltipData.ExtractData.DamageValue} {#Prev}피해를 주는 직선 로켓으로 바뀝니다."
     }
     {
       Id = "ZA_GunGrenadeFastTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "삼연속 폭탄"
-      Description = "기술을 {#UpgradeFormat}{$TooltipData.ExtractData.ClipSize}{#Prev}번까지 연달아 쓸 수 있습니다."
+      Description = "{$Keywords.Special}을 {#UpgradeFormat}{$TooltipData.ExtractData.ClipSize}번 {#Prev}연달아 발사할 수 있습니다."
     }
     {
       Id = "ZA_GunArmorPenerationTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "관통 사격"
-      Description = "공격이 적을 관통하고 방어구에 주는 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev} 늘어납니다."
+      Description = "{$Keywords.AttackSet}이 적을 관통하고 {$Keywords.Armor}에 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}줍니다."
     }
     {
       Id = "ZA_GunInfiniteAmmoTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "델타 탄창"
-      Description = "공격이 {#UpgradeFormat}{$TooltipData.ExtractData.ClipSize}{#Prev}점사로 바뀌고 재장전할 필요가 없습니다."
+      Description = "{$Keywords.Attack}이 {#UpgradeFormat}{$TooltipData.ExtractData.ClipSize}점사{#Prev}로 바뀌고 재장전할 필요가 없습니다."
     }
     {
       Id = "ZA_GunGrenadeClusterTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "집속 폭탄"
-      Description = "기술이 폭탄 {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}{#Prev}개를 흩뿌리지만 하나의 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamagePenalty}{#Prev}% 줄어듭니다."
+      Description = "{$Keywords.SpecialSet}이 폭탄 {#UpgradeFormat}{$TooltipData.ExtractData.Projectiles}개{#Prev}를 흩뿌리지만, 각 피해가 {#PenaltyFormat}{$TooltipData.ExtractData.DamagePenalty}% {#Prev}줄어듭니다."
     }
     {
       Id = "ZA_GunGrenadeDropTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "위험 폭탄"
-      Description = "기술 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev}, 범위가 {#UpgradeFormat}{$TooltipData.ExtractData.AreaIncrease}{#Prev}% 늘지만 자신도 다칠 수 있습니다."
+      Description = "{$Keywords.SpecialSet}이 {#UpgradeFormat}+{$TooltipData.ExtractData.AreaIncrease}% {#Prev}넓은 범위에 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}주지만, 자신도 다칠 수 있습니다."
     }
     {
       Id = "ZA_GunHeavyBulletTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "폭발 탄환"
-      Description = "공격이 폭발해 대상 주위의 적에게도 피해를 줍니다."
+      Description = "{$Keywords.Attack}이 폭발해 대상 주위의 적에게도 피해를 줍니다."
     }
     {
       Id = "ZA_GunChainShotTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "도탄 사격"
-      Description = "공격이 적 {#UpgradeFormat}{$TooltipData.ExtractData.Bounces}{#Prev}명에게 더 튕깁니다."
+      Description = "{$Keywords.Attack}이 적 {#UpgradeFormat}+{$TooltipData.ExtractData.Bounces}명{#Prev}에게 튕깁니다."
     }
     {
       Id = "ZA_GunHomingBulletTrait"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "추적 탄환"
-      Description = "공격이 적을 쫓아가며 피해가 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P}{#Prev}, 사거리가 {#UpgradeFormat}{$TooltipData.ExtractData.RangeIncrease}{#Prev}% 늘어납니다."
+      Description = "{$Keywords.AttackSet}이 적을 추적하며 피해를 {#UpgradeFormat}{$TooltipData.ExtractData.DamageIncrease:P} {#Prev}주고 사거리가 {#UpgradeFormat}+{$TooltipData.ExtractData.RangeIncrease}% {#Prev}늘어납니다."
     }
   ]
 }
