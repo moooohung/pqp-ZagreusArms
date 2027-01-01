@@ -207,10 +207,10 @@ function M.register(arms,common,mod)
             WeaponKitGrannyModel="ZA_Weapon"..(arm.key=="Fist" and "FistR" or arm.key).."_Mesh",
             PreEquipWeapons=arm.extra[1] and arm.extra or nil,
             FlavorText=id.."_FlavorText",StatLines={"NonExDamageStatDisplay1"},
-            RarityLevels={Common={Multiplier=1},Rare={Multiplier=1.05},Epic={Multiplier=1.10},
-                Heroic={Multiplier=1.15},Legendary={Multiplier=1.20}},
+            RarityLevels={Common={Multiplier=1},Rare={Multiplier=2},Epic={Multiplier=3},
+                Heroic={Multiplier=4},Legendary={Multiplier=5},Perfect={Multiplier=6}},
             AddOutgoingDamageModifiers={ValidWeapons=game.WeaponSets.HeroPrimarySecondaryWeapons,
-                ValidWeaponMultiplier={BaseValue=1,SourceIsMultiplier=true},
+                ValidWeaponMultiplier={BaseValue=1.05,SourceIsMultiplier=true},
                 ReportValues={ReportedDamageBonus="ValidWeaponMultiplier"}},
             ExtractValues={{Key="ReportedDamageBonus",ExtractAs="DamageBonus",Format="PercentDelta"}},
             WeaponDataOverride=override(arm),PropertyChanges=changes(arm)}
