@@ -49,7 +49,6 @@ local PARRY={"WeaponDaggerThrow"}
 local JABS={"WeaponStaffSwing","WeaponStaffSwing2","WeaponStaffSwing3"}
 local THRUSTS={"WeaponStaffSwing","WeaponStaffSwing2","WeaponStaffSwing3","WeaponStaffDash"}
 local SPIN,THROW={"WeaponStaffSwing5"},{"WeaponStaffBall"}
--- The recall is a projectile without a weapon, so these are matched by projectile.
 local SPEARS={"ZA_SpearWeaponThrow","ZA_SpearOmegaThrow","ZA_SpearWeaponThrowReturn","ZA_SpearRushWeapon"}
 local RUSH,SHIELD_THROW={"WeaponAxeSpin"},{"WeaponAxeSpecial"}
 local BOW,VOLLEY={"WeaponTorch","ZA_BowWeaponDash"},{"WeaponTorchSpecial"}
