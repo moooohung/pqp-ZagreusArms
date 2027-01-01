@@ -1,3 +1,20 @@
+local folder=_PLUGIN.plugins_data_mod_folder_path
+local function log(text) rom.log.info("[".._PLUGIN.guid.."] "..text) end
+local function own(name) return rom.path.combine(folder,name) end
+
+-- Hell2Modding finds only the .gpk files of a mod; the engine asks for each one's string
+-- database by path even when this plugin stops early. Register them before any dependency
+-- or config check. add_granny_file would serve them too, but loads every name as a container.
+for _,key in ipairs({"Sword","Spear","Shield","Bow","Fist","Gun"}) do
+    for _,part in ipairs({"Model","Motion"}) do
+        local name=_PLUGIN.guid.."-"..key..part..".sdb"
+        local path=own(name)
+        if rom.path.exists(path) then
+            rom.data.register_file_redirect("GR2/_Optimized/"..name,path)
+        end
+    end
+end
+
 local mods=rom.mods
 mods["LuaENVY-ENVY"].auto()
 rom=rom
@@ -7,10 +24,6 @@ modutil=mods["SGG_Modding-ModUtil"]
 config=mods["SGG_Modding-Chalk"].auto "config.lua"
 public.config=config
 if config.enabled==false then return end
-
-local folder=_PLUGIN.plugins_data_mod_folder_path
-local function log(text) rom.log.info("[".._PLUGIN.guid.."] "..text) end
-local function own(name) return rom.path.combine(folder,name) end
 
 local file=io.open(own("arms.lua"),"rb")
 if not file then log("No arms: arms.lua is missing from "..folder);return end
@@ -62,3 +75,4 @@ modutil.once_loaded.game(function()
     aspects.register(arms,own(_PLUGIN.guid.."-Common"),modutil.mod.Mod.Register(_PLUGIN.guid))
     log(#arms.." arms ready")
 end)
+mods.on_all_mods_loaded(function() modutil.once_loaded.game(aspects.keepChoices) end)

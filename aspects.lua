@@ -74,6 +74,10 @@ local function override(arm)
         slot.OnFiredFunctionNames={"ZA_GunFired"}
         slot.FailToFireFunctionName="ZA_GunEmpty"
     end
+    if arm.key=="Shield" then
+        out.WeaponAxeSpecial.OnFiredFunctionNames={"ZA_ShieldThrown"}
+        out.WeaponAxeSpecial.OnProjectileDeathFunction="ZA_ShieldReturned"
+    end
     return out
 end
 
@@ -83,8 +87,16 @@ local function show(name)
     if name then game.CreateAnimation({Name=name,DestinationId=hero()}) end
 end
 
+local function hold(arm,visible)
+    for from,to in pairs(arm.swap) do
+        if visible then game.SwapAnimation({Name=from,DestinationName=to})
+        else game.SwapAnimation({Name=from,Reverse=true}) end
+    end
+end
+
 -- What the game's weapon events run for the Hades I moves Hades II has nothing for.
-local function spearEvents(spin)
+local function spearEvents(arm)
+    local spin=arm.spin
     local function landed() return game.GetIdsByType({Name="ZA_SpearReturnPoint"})[1] end
     local function thrown(out)
         for _,name in ipairs({"ZA_SpearRush","ZA_SpearWeaponThrowReturn"}) do
@@ -92,6 +104,7 @@ local function spearEvents(spin)
         end
     end
     local function rush(spear)
+        hold(arm,true)
         local range=math.min(game.GetDistance({Id=hero(),DestinationId=spear}),1200)
         for _,property in ipairs({"WeaponRange","BlinkMaxRange"}) do
             game.SetWeaponProperty({WeaponName="ZA_SpearRushWeapon",DestinationId=hero(),Property=property,Value=range})
@@ -103,6 +116,7 @@ local function spearEvents(spin)
         end)
     end
     local function recall(spear)
+        hold(arm,true)
         game.CreateProjectileFromUnit({Name="ZA_SpearWeaponThrowReturn",Id=hero(),DestinationId=spear,
             FireFromTarget=true,Angle=game.GetAngleBetween({Id=spear,DestinationId=hero()})})
         game.Destroy({Id=spear})
@@ -118,6 +132,7 @@ local function spearEvents(spin)
         game.SessionMapState.ZA_SpearPress=nil
         game.Destroy({Ids=game.GetIdsByType({Name="ZA_SpearReturnPoint"})})
         thrown(true)
+        hold(arm,false)
     end
     function game.ZA_SpearRushFired()
         thrown(false)
@@ -162,6 +177,11 @@ local function gunEvents(reload)
     end
 end
 
+local function shieldEvents(arm)
+    function game.ZA_ShieldThrown() hold(arm,false) end
+    function game.ZA_ShieldReturned() hold(arm,true) end
+end
+
 -- Which function of ours each extra weapon runs when it fires.
 local FIRED={ZA_SpearRush="ZA_SpearRushFired",ZA_SpearWeaponThrowReturn="ZA_SpearRecallFired"}
 
@@ -182,9 +202,35 @@ local function shop(id,host)
     end
 end
 
+local byTrait,plugin={},nil
+
+-- MelinoeCallsForAid saves Melinoe's aspect over the axe when it brings Chronos into the
+-- training room, and over the staff when it brings Nemesis; the player's choice of ours is put back.
+-- Call once every mod has loaded, so that its functions exist.
+function M.keepChoices()
+    local other=game["JarlUlsfark-MelinoeCallsForAid"]
+    if not other or not plugin then return end
+    local summons={SummonNeoChronos="WeaponAxe",SummonNemesis="WeaponStaffSwing"}
+    for name,host in pairs(summons) do
+        if other[name] then
+            modutil.mod.Path.Wrap("JarlUlsfark-MelinoeCallsForAid."..name,function(base,...)
+                local saved=game.GameState.LastWeaponUpgradeName
+                local before=saved[host]
+                base(...)
+                -- Nemesis takes seconds to arrive: an aspect of ours held by then is the newer choice.
+                for id,arm in pairs(byTrait) do
+                    if HOST[arm.key]==host and game.HeroHasTrait(id) then before=id end
+                end
+                local holdsAnother=game.CurrentRun.Hero.Weapons[host] and not game.HeroHasTrait(before)
+                if byTrait[before] and not holdsAnother then saved[host]=before end
+            end,plugin)
+        end
+    end
+end
+
 function M.register(arms,common,mod)
+    plugin=mod
     local order=game.ScreenData.WeaponUpgradeScreen.DisplayOrder
-    local byTrait={}
     for _,arm in ipairs(arms) do
         local id,host="Zagreus"..arm.key.."Aspect",HOST[arm.key]
         assert(not game.TraitData[id],"Duplicate aspect "..id)
@@ -219,8 +265,9 @@ function M.register(arms,common,mod)
         add(order[host],id)
         shop(id,host)
         byTrait[id]=arm
-        if arm.spin then spearEvents(arm.spin) end
+        if arm.spin then spearEvents(arm) end
         if arm.reload then gunEvents(arm.reload) end
+        if arm.key=="Shield" then shieldEvents(arm) end
     end
     if game.TraitData.ChronosAspect then add(order.WeaponAxe,"ChronosAspect") end
     if game.TraitData.NemesisAspect then add(order.WeaponStaffSwing,"NemesisAspect") end
@@ -285,5 +332,27 @@ function M.register(arms,common,mod)
             return base(...)
         end,mod)
     end
+    local SCREEN_ANIM={Spear="ZA_SpearUpgradeScreen",Bow="ZA_BowUpgradeScreen",
+        Fist="ZA_FistUpgradeScreen",Gun="ZA_GunUpgradeScreen"}
+    local function applyUpgradeAnim(screen)
+        local image=screen and screen.Components and screen.Components.WeaponImage
+        if not image then return end
+        for id,arm in pairs(byTrait) do
+            local anim=SCREEN_ANIM[arm.key]
+            if anim and game.HeroHasTrait(id) then
+                local model=game.TraitData[id].WeaponKitGrannyModel
+                game.SetAnimation({Name=anim,GrannyModel=model,DestinationId=image.Id,CopyFromPrev=true})
+                return
+            end
+        end
+    end
+    wrap("UpdateWeaponUpgradeButtons",function(base,screen,...)
+        base(screen,...)
+        applyUpgradeAnim(screen)
+    end,mod)
+    wrap("HandleWeaponUpgradeSelection",function(base,screen,button,...)
+        base(screen,button,...)
+        applyUpgradeAnim(screen)
+    end,mod)
 end
 return M

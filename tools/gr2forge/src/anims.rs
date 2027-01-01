@@ -22,7 +22,7 @@ pub struct ArmSpec {
 
 pub const ARM_SPECS: &[ArmSpec] = &[
     ArmSpec { key: "Sword", base: "MelinoeBaseDaggerAnimations", parts: &[("Sword", R)] },
-    ArmSpec { key: "Spear", base: "MelinoeBaseAnimation", parts: &[("Spear", R)] },
+    ArmSpec { key: "Spear", base: "MelinoeBaseAnimation", parts: &[("Spear", L)] },
     ArmSpec { key: "Shield", base: "MelinoeBaseAnimation", parts: &[("Shield", L)] },
     ArmSpec { key: "Bow", base: "MelinoeBaseTorchAnimations", parts: &[("Bow", R)] },
     ArmSpec { key: "Fist", base: "MelinoeBaseSuitAnimations", parts: &[("FistR", R), ("FistL", L)] },
@@ -116,7 +116,8 @@ fn json_num_to_sjson(v: &serde_json::Value) -> Option<Sjson> {
 fn frame_rows(events: &[(f64, String, String)]) -> Vec<Sjson> {
     let mut at: BTreeMap<i64, Vec<(String, String)>> = BTreeMap::new();
     for (t, kind, v) in events {
-        if SILENT.contains(&v.as_str()) {
+        // Frames of a model animation do not know `VisualFx` here.
+        if SILENT.contains(&v.as_str()) || kind == "VisualFx" {
             continue;
         }
         let frame = t.round() as i64;
@@ -161,7 +162,11 @@ pub fn write_motions_sjson(
     out_path: &Path,
 ) -> Result<usize> {
     let held = Regex::new(r"Charge|Start$|_Start|Pull|Antic")?;
-    let blend_re = Regex::new(r"(Run|RunStop|Stop|Idle)$")?;
+    let blend_re = Regex::new(r"(Run|RunStop|Stop|Idle|IdleLoop)$")?;
+    let spear_blend_re = Regex::new(r"(Charge[123]|SpinStart|ThrowCharge)$")?;
+    let bow_blend_re = Regex::new(r"(Start|StartCancel)$")?;
+    // A fast press cuts these blows early; a longer blend would soften the rhythm.
+    let fist_blend_re = Regex::new(r"FlurryPunch_(Charge[2-5]|ReturnToIdle1)$")?;
     let mut entries = Vec::new();
     for spec in ARM_SPECS {
         if let Some(filter) = only_arms
@@ -184,6 +189,26 @@ pub fn write_motions_sjson(
                 ("Enable3DShadow".into(), Sjson::Bare("true".into())),
             ]));
         }
+        if spec.key == "Spear" && ready.contains("ZagreusSpearThrowFireReturn") {
+            entries.push(Sjson::Table(vec![
+                ("Name".into(), Sjson::Text("ZA_WeaponSpear_Return".into())),
+                ("InheritFrom".into(), Sjson::Text("ZA_WeaponSpear".into())),
+                ("Alpha".into(), Sjson::Bare("0".into())),
+                (
+                    "Frames".into(),
+                    Sjson::List(vec![
+                        Sjson::Table(vec![
+                            ("Frame".into(), Sjson::Bare("0".into())),
+                            ("Alpha".into(), Sjson::Bare("0".into())),
+                        ]),
+                        Sjson::Table(vec![
+                            ("Frame".into(), Sjson::Bare("10".into())),
+                            ("Alpha".into(), Sjson::Bare("1".into())),
+                        ]),
+                    ]),
+                ),
+            ]));
+        }
         let attachments: Vec<Sjson> = spec
             .parts
             .iter()
@@ -202,11 +227,33 @@ pub fn write_motions_sjson(
         ]));
         for r in &resolved {
             let c = &clips[&r.clip];
+            // Thrown shield/spear leave her hand from the first frame of the throw clip.
+            let spear_return = spec.key == "Spear" && r.clip == "ZagreusSpearThrowFireReturn";
+            let parent = if (spec.key == "Shield" && r.clip == "ZagreusShieldThrow")
+                || (spec.key == "Spear"
+                    && matches!(
+                        r.clip.as_str(),
+                        "ZagreusSpearThrowFire" | "ZagreusSpearThrowFireReturnToIdle" | "ZagreusSpearThrowFireReturn"
+                    ))
+            {
+                spec.base.to_owned()
+            } else {
+                format!("ZA_{}_Base", spec.key)
+            };
             let mut row = vec![
                 ("Name".into(), Sjson::Text(anim_name(spec.key, &r.clip))),
-                ("InheritFrom".into(), Sjson::Text(format!("ZA_{}_Base", spec.key))),
+                ("InheritFrom".into(), Sjson::Text(parent)),
                 ("GrannyAnimation".into(), Sjson::Text(format!("ZA_{}", r.clip))),
             ];
+            if spear_return {
+                row.push((
+                    "Attachments".into(),
+                    Sjson::List(vec![Sjson::Table(vec![
+                        ("Name".into(), Sjson::Text("ZA_WeaponSpear_Return".into())),
+                        ("ToBone".into(), Sjson::Text(L.into())),
+                    ])]),
+                ));
+            }
             let chain = c
                 .chain
                 .as_deref()
@@ -247,14 +294,27 @@ pub fn write_motions_sjson(
             if !frames.is_empty() {
                 row.push(("Frames".into(), Sjson::List(frames)));
             }
-            if blend_re.is_match(&r.clip) {
-                row.push((
-                    "Blends".into(),
-                    Sjson::List(vec![Sjson::Table(vec![
-                        ("BlendTransitionFrom".into(), Sjson::Text("BlendTransitionFromAll".into())),
-                        ("Duration".into(), Sjson::Bare("6".into())),
-                    ])]),
-                ));
+            let blends: &[(&str, &str)] = if spec.key == "Fist" && fist_blend_re.is_match(&r.clip) {
+                &[("BlendTransitionFromAll", "3")]
+            } else if r.clip == "ZagreusGunFire" {
+                // Only out of running: the shot restarts itself and must not blend with itself.
+                &[("ZA_Gun_Run", "6"), ("ZA_Gun_Stop", "6")]
+            } else if blend_re.is_match(&r.clip)
+                || (spec.key == "Spear" && spear_blend_re.is_match(&r.clip))
+                || (spec.key == "Bow" && bow_blend_re.is_match(&r.clip))
+            {
+                &[("BlendTransitionFromAll", "6")]
+            } else {
+                &[]
+            };
+            if !blends.is_empty() {
+                let rows = blends.iter().map(|&(from, frames)| {
+                    Sjson::Table(vec![
+                        ("BlendTransitionFrom".into(), Sjson::Text(from.into())),
+                        ("Duration".into(), Sjson::Bare(frames.into())),
+                    ])
+                });
+                row.push(("Blends".into(), Sjson::List(rows.collect())));
             }
             entries.push(Sjson::Table(row));
         }
@@ -277,6 +337,12 @@ mod tests {
     fn bow_attaches_to_right_hand() {
         let bow = ARM_SPECS.iter().find(|a| a.key == "Bow").expect("Bow spec");
         assert_eq!(bow.parts, &[("Bow", R)]);
+    }
+
+    #[test]
+    fn spear_attaches_to_left_hand() {
+        let spear = ARM_SPECS.iter().find(|a| a.key == "Spear").expect("Spear spec");
+        assert_eq!(spear.parts, &[("Spear", L)]);
     }
 
     #[test]

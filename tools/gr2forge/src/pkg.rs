@@ -23,25 +23,23 @@
 //! OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 //! SOFTWARE.
 
+use crate::Style;
 use anyhow::{Context, Result, bail, ensure};
 use image::{Rgba, RgbaImage, imageops};
 use regex::Regex;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::Write;
 use std::path::Path;
-use texture_compressor::{Effort, Format as TcFormat, ImageView, Settings, decode as tc_decode, encode as tc_encode};
+use texture_compressor::{Effort, Format as TcFormat, ImageView, Settings, encode as tc_encode};
 
 const CHUNK_SIZE: usize = 0x200_0000;
 const PACKAGE_VERSION_HADES: u8 = 7;
 const COMPRESSOR_UNCOMPRESSED: u8 = 0x00;
 const COMPRESSOR_LZ4: u8 = 0x20;
 const ENTRY_TEXTURE: u8 = 0xAD;
-const ENTRY_TEXTURE3D: u8 = 0xAA;
-const ENTRY_BINK: u8 = 0xBB;
 const ENTRY_INCLUDE: u8 = 0xCC;
 const ENTRY_ATLAS: u8 = 0xDE;
 const ENTRY_BINK_ATLAS: u8 = 0xEE;
-const ENTRY_SPINE: u8 = 0xF0;
 const ENTRY_END_CHUNK: u8 = 0xBE;
 const ENTRY_END_FILE: u8 = 0xFF;
 const ATLAS_MAGIC: u32 = 0x7FB1_776B;
@@ -128,14 +126,6 @@ impl<'a> Reader<'a> {
         Ok(u32::from_be_bytes(self.take(4)?.try_into()?))
     }
 
-    fn i32_le(&mut self) -> Result<i32> {
-        Ok(i32::from_le_bytes(self.take(4)?.try_into()?))
-    }
-
-    fn u32_le(&mut self) -> Result<u32> {
-        Ok(u32::from_le_bytes(self.take(4)?.try_into()?))
-    }
-
     fn f32_be(&mut self) -> Result<f32> {
         Ok(f32::from_be_bytes(self.take(4)?.try_into()?))
     }
@@ -145,23 +135,6 @@ impl<'a> Reader<'a> {
         Ok(String::from_utf8_lossy(self.take(len)?).into_owned())
     }
 
-    fn big_string(&mut self) -> Result<String> {
-        let len = self.i32_be()? as usize;
-        Ok(String::from_utf8_lossy(self.take(len)?).into_owned())
-    }
-
-    fn varint7(&mut self) -> Result<usize> {
-        let mut result = 0usize;
-        let mut shift = 0u32;
-        loop {
-            let b = self.u8()?;
-            result |= ((b & 0x7f) as usize) << shift;
-            if b & 0x80 == 0 {
-                return Ok(result);
-            }
-            shift += 7;
-        }
-    }
 }
 
 fn read_chunks(path: &Path) -> Result<(u8, Vec<u8>)> {
@@ -355,59 +328,6 @@ fn read_manifest(path: &Path) -> Result<HashMap<String, Atlas>> {
     Ok(map)
 }
 
-pub fn decode_xnb_image(xnb: &[u8]) -> Result<RgbaImage> {
-    ensure!(xnb.len() >= 10 && &xnb[..4] == b"XNBw", "invalid XNB header");
-    let mut r = Reader::new(&xnb[4..]);
-    let xnb_version = r.u8()?;
-    ensure!(xnb_version == 5 || xnb_version == 6, "invalid XNB version {xnb_version}");
-    let flags = r.u8()?;
-    ensure!(flags == 0, "compressed XNB flags not supported: {flags}");
-    let _file_len = r.u32_le()?;
-    if xnb_version == 5 {
-        let num = r.varint7()?;
-        for _ in 0..num {
-            let _ = r.string()?;
-            let _ = r.i32_le()?;
-        }
-        let _ = r.varint7()?;
-        let _ = r.varint7()?;
-    }
-    let img_format = r.i32_le()?;
-    let width = r.u32_le()? as usize;
-    let height = r.u32_le()? as usize;
-    let _mip_count = r.u32_le()?;
-    let num_bytes = r.u32_le()? as usize;
-    let img_bytes = r.take(num_bytes)?;
-    let rgba = match img_format {
-        0 => {
-            let mut out = Vec::with_capacity(width * height * 4);
-            for px in img_bytes.as_chunks::<4>().0 {
-                out.extend_from_slice(&[px[2], px[1], px[0], px[3]]);
-            }
-            out
-        }
-        6 => tc_decode(img_bytes, TcFormat::Bc3, width as u32, height as u32)
-            .map_err(|e| anyhow::anyhow!("bc3 decode: {e:?}"))?,
-        12 => {
-            let mut out = Vec::with_capacity(width * height * 4);
-            for &a in img_bytes {
-                out.extend_from_slice(&[0, 0, 0, a]);
-            }
-            out
-        }
-        27 => {
-            let mut out = Vec::with_capacity(width * height * 4);
-            for px in img_bytes.as_chunks::<2>().0 {
-                out.extend_from_slice(&[px[0], px[0], px[0], px[1]]);
-            }
-            out
-        }
-        28 => tc_decode(img_bytes, TcFormat::Bc7, width as u32, height as u32)
-            .map_err(|e| anyhow::anyhow!("bc7 decode: {e:?}"))?,
-        other => bail!("unsupported XNB image format {other}"),
-    };
-    RgbaImage::from_raw(width as u32, height as u32, rgba).context("bad decoded image dimensions")
-}
 
 fn encode_bc7_xnb(image: &RgbaImage, mip_count: u32) -> Result<Vec<u8>> {
     let width = image.width();
@@ -510,76 +430,6 @@ impl PackageWriter {
     }
 }
 
-/// Read all matching non-mip sprites from a `.pkg` + `.pkg_manifest` pair.
-pub fn collect_sprites(pkg_path: &Path, wanted: &Regex) -> Result<BTreeMap<String, Sprite>> {
-    let mut found = BTreeMap::new();
-    if !pkg_path.exists() {
-        return Ok(found);
-    }
-    let manifest = read_manifest(&pkg_path.with_extension("pkg_manifest"))?;
-    let (_, data) = read_chunks(pkg_path)?;
-    let mut r = Reader::new(&data);
-    while !r.is_eof() {
-        let ty = r.u8()?;
-        match ty {
-            ENTRY_END_CHUNK | 0 => continue,
-            ENTRY_END_FILE => break,
-            ENTRY_TEXTURE => {
-                let name = r.string()?;
-                let size = r.i32_be()? as usize;
-                let xnb = r.take(size)?;
-                if let Some(atlas) = manifest.get(&name) {
-                    let hits: Vec<&SubAtlas> = atlas
-                        .sub_atlases
-                        .iter()
-                        .filter(|s| !s.is_mip && wanted.is_match(&s.name))
-                        .collect();
-                    if !hits.is_empty() {
-                        let image = decode_xnb_image(xnb)?;
-                        for s in hits {
-                            let img = imageops::crop_imm(
-                                &image,
-                                s.rect.x as u32,
-                                s.rect.y as u32,
-                                s.rect.width as u32,
-                                s.rect.height as u32,
-                            )
-                            .to_image();
-                            found.insert(
-                                s.name.clone(),
-                                Sprite { atlas_version: atlas.version, sub: s.clone(), image: img },
-                            );
-                        }
-                    }
-                }
-            }
-            ENTRY_TEXTURE3D => {
-                let _ = r.string()?;
-                let size = r.i32_be()? as usize;
-                let _ = r.take(size)?;
-            }
-            ENTRY_BINK => {
-                let first = r.u8()?;
-                if first == 0xFF {
-                    let n = r.i32_be()?;
-                    let _ = r.u8()?;
-                    if n > 0 {
-                        let _ = r.f32_be()?;
-                    }
-                }
-                let _ = r.string()?;
-            }
-            ENTRY_SPINE => {
-                let _ = r.u8()?;
-                let _ = r.string()?;
-                let _ = r.big_string()?;
-                let _ = r.big_string()?;
-            }
-            other => bail!("unexpected package entry 0x{other:02x} in {}", pkg_path.display()),
-        }
-    }
-    Ok(found)
-}
 
 fn frames_regex(paths: &[String]) -> Result<Regex> {
     let inner = paths.iter().map(|p| regex::escape(p)).collect::<Vec<_>>().join("|");
@@ -754,25 +604,14 @@ fn remove_package(out: &Path, guid: &str, name: &str) -> Result<()> {
     Ok(())
 }
 
-/// Pack textures listed in `textures.json` plus `Common.pkg` icons and weapon color textures.
-/// An arm without textures of its own gets no package.
-pub fn pack(
-    source_packages: &Path,
-    models: &Path,
-    melinoe_models: Option<&Path>,
-    out: &Path,
-    guid: &str,
-    only_arms: Option<&[String]>,
-) -> Result<()> {
+/// Pack the frames listed in `textures.json`, the aspect icons and the weapon colour textures.
+/// Every picture comes from our own files: one without stops the build.
+pub fn pack(style: &Style, out: &Path, guid: &str, only_arms: Option<&[String]>) -> Result<()> {
     let textures_path = out.join("textures.json");
     let textures: BTreeMap<String, Vec<String>> = serde_json::from_slice(
         &std::fs::read(&textures_path).with_context(|| textures_path.display().to_string())?,
     )?;
-    let order = ["Base", "Sword", "Spear", "Shield", "Bow", "Fist", "Gun", "Hud", "Room", "Gui", "Boons"];
-    let own = match melinoe_models {
-        Some(dir) => own_sprites(&dir.join("sprites"))?,
-        None => BTreeMap::new(),
-    };
+    let own = own_sprites(&style.own.join("sprites"))?;
     let mut used = BTreeSet::new();
     for arm in ["Sword", "Spear", "Shield", "Bow", "Fist", "Gun"] {
         if textures.get(arm).is_none_or(Vec::is_empty) {
@@ -788,73 +627,35 @@ pub fn pack(
         if paths.is_empty() {
             continue;
         }
-        let mut sprites = BTreeMap::new();
-        let mut left = paths.clone();
-        let mut search = Vec::with_capacity(order.len() + 1);
-        search.push(arm.as_str());
-        for &p in &order {
-            if p != arm.as_str() {
-                search.push(p);
-            }
-        }
-        for pkg_name in search {
-            if left.is_empty() {
-                break;
-            }
-            let re = frames_regex(&left)?;
-            for (name, sprite) in collect_sprites(&source_packages.join(format!("ZagCoop_{pkg_name}.pkg")), &re)? {
-                sprites.entry(name).or_insert(sprite);
-            }
-            left.retain(|p| {
-                let single = frames_regex(std::slice::from_ref(p)).unwrap();
-                !sprites.keys().any(|n| single.is_match(n))
-            });
-        }
         let wanted = frames_regex(paths)?;
-        for (name, sprite) in own.iter().filter(|(name, _)| wanted.is_match(name)) {
-            if let Some(original) = sprites.get(name) {
-                let (was, is) = (&original.sub.original_size, &sprite.sub.original_size);
-                ensure!(
-                    was.x == is.x && was.y == is.y,
-                    "{arm}: own sprite {name} is {}x{}, the original is {}x{}",
-                    is.x,
-                    is.y,
-                    was.x,
-                    was.y
-                );
+        let sprites: BTreeMap<String, Sprite> =
+            own.iter().filter(|(name, _)| wanted.is_match(name)).map(|(n, s)| (n.clone(), s.clone())).collect();
+        let mut missing = Vec::new();
+        for path in paths {
+            let single = frames_regex(std::slice::from_ref(path))?;
+            if !sprites.keys().any(|n| single.is_match(n)) {
+                missing.push(path);
             }
-            sprites.insert(name.clone(), sprite.clone());
-            used.insert(name.clone());
         }
-        left.retain(|p| {
-            let single = frames_regex(std::slice::from_ref(p)).unwrap();
-            !sprites.keys().any(|n| single.is_match(n))
-        });
-        if !left.is_empty() {
-            bail!("{arm}: textures missing: {left:?}");
-        }
+        ensure!(missing.is_empty(), "{arm}: no own frames for {missing:?}");
+        used.extend(sprites.keys().cloned());
         write_package(out, guid, arm, &sprites, &[])?;
+    }
+    let mut icons = BTreeMap::new();
+    for arm in textures.keys() {
+        let name = format!("ZC\\GUI\\Screens\\WeaponEnchantmentIcons\\{}_base_icon", arm.to_lowercase());
+        let sprite = own.get(&name).with_context(|| format!("{arm}: no own icon {name}"))?;
+        used.insert(name.clone());
+        icons.insert(name, sprite.clone());
     }
     for name in own.keys().filter(|name| !used.contains(*name)) {
         println!("own sprite used by no arm: {name}");
     }
-    let icon_re = Regex::new(r"^ZC\\GUI\\Screens\\WeaponEnchantmentIcons\\\w+_base_icon$")?;
-    let icons = collect_sprites(&source_packages.join("ZagCoop_Gui.pkg"), &icon_re)?;
     let mut plain = Vec::new();
-    let parts = ["Bow", "FistL", "FistR", "Gun", "Shield", "Spear", "Sword"];
-    for part in parts {
-        let orig_path = models.join(format!("{part}_Color.png"));
-        let mel_path = melinoe_models.map(|d| d.join(format!("{part}_Color.png")));
-        let chosen = match mel_path {
-            Some(ref p) if p.exists() => p.clone(),
-            _ => orig_path,
-        };
-        if !chosen.exists() {
-            continue;
-        }
-        let img = image::open(&chosen)
-            .with_context(|| chosen.display().to_string())?
-            .to_rgba8();
+    for part in ["Bow", "FistL", "FistR", "Gun", "Shield", "Spear", "Sword"] {
+        let name = format!("{part}_Color.png");
+        let path = style.file(&name).with_context(|| format!("no own texture {name}"))?;
+        let img = image::open(&path).with_context(|| path.display().to_string())?.to_rgba8();
         let resized = imageops::resize(&img, 1024, 1024, imageops::FilterType::Lanczos3);
         plain.push((format!("GR2\\ZA_Weapon{part}_Color"), resized));
     }
@@ -865,18 +666,20 @@ pub fn pack(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use texture_compressor::decode as tc_decode;
 
     #[test]
-    fn bc7_xnb_round_trips_dimensions_and_solid_color() {
+    fn bc7_xnb_keeps_dimensions_and_solid_color() {
         let img = RgbaImage::from_pixel(8, 8, Rgba([200, 100, 50, 255]));
         let xnb = encode_bc7_xnb(&img, 1).expect("encode");
-        let dec = decode_xnb_image(&xnb).expect("decode");
-        assert_eq!(dec.dimensions(), (8, 8));
-        let px = dec.get_pixel(0, 0).0;
-        assert!((px[0] as i32 - 200).abs() <= 4);
-        assert!((px[1] as i32 - 100).abs() <= 4);
-        assert!((px[2] as i32 - 50).abs() <= 4);
-        assert_eq!(px[3], 255);
+        // Magic, version, flags, length, then format, width, height, mips and payload length.
+        assert_eq!(&xnb[..4], b"XNBw");
+        let word = |at: usize| u32::from_le_bytes(xnb[at..at + 4].try_into().unwrap());
+        assert_eq!((word(10), word(14), word(18)), (28, 8, 8));
+        let dec = tc_decode(&xnb[30..], TcFormat::Bc7, 8, 8).expect("decode");
+        for (got, want) in dec[..4].iter().zip([200i32, 100, 50, 255]) {
+            assert!((i32::from(*got) - want).abs() <= 4);
+        }
     }
 
     #[test]
@@ -892,6 +695,17 @@ mod tests {
         assert_eq!((sprite.sub.top_left.x, sprite.sub.top_left.y), (2, 1));
         assert_eq!(sprite.image.dimensions(), (3, 3));
         write_package(&dir, "a-b", "Sword", &BTreeMap::from([("ZC\\Fx\\A".into(), sprite)]), &[]).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_picture_without_own_file_stops_the_build() {
+        let dir = std::env::temp_dir().join(format!("gr2forge-own-art-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("textures.json"), r#"{"Shield":["ZC\\Fx\\LootShadow\\LootShadow"]}"#).unwrap();
+        let style = Style { melinoe: dir.clone(), own: dir.clone() };
+        let error = pack(&style, &dir, "a-b", None).unwrap_err();
+        assert!(error.to_string().contains("no own frames"), "{error}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

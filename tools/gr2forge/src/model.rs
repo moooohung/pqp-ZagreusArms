@@ -1,6 +1,6 @@
 //! Writes a rigid weapon model by replacing the geometry and names of an
 //! existing one-bone model, so materials and layout stay what the engine expects.
-use crate::build::{poke, write_tree};
+use crate::build::{Strings, poke, write_tree};
 use crate::granny::{File, Granny, Variant, elements, member_ptr, rd, text};
 use anyhow::{Context, Result, ensure};
 use std::collections::HashMap;
@@ -132,7 +132,7 @@ unsafe fn follow(v: Variant, field: &str) -> Result<Variant> {
 
 /// `template` must be a model whose meshes are bound to a single bone.
 #[expect(clippy::too_many_arguments)]
-pub fn write(granny: &Granny, template: &File, from: &str, to: &str, body: &Geometry, width: f32, texture: [i32; 2], out: &Path) -> Result<()> {
+pub fn write(granny: &Granny, template: &File, from: &str, to: &str, body: &Geometry, width: f32, texture: [i32; 2], strings: &mut Strings, out: &Path) -> Result<()> {
     let outline = body.outline(width);
     let tree = template.tree()?;
     let mut names = Names::default();
@@ -179,7 +179,7 @@ pub fn write(granny: &Granny, template: &File, from: &str, to: &str, body: &Geom
             poke(indices.add(4), g.indices.as_ptr());
         }
     }
-    write_tree(granny, tree, out)
+    write_tree(granny, tree, out, Some(strings))
 }
 
 impl Geometry {

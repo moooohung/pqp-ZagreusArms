@@ -56,24 +56,18 @@ enum Command {
         animations: PathBuf,
         /// Plugin data folder; its name is the plugin GUID.
         out: PathBuf,
-        /// Optional Melinoe-style folder (`effects_<arm>.json`).
-        #[arg(long)]
-        melinoe: Option<PathBuf>,
+        #[command(flatten)]
+        style: Style,
     },
-    /// Pack sprites and weapon textures into Hades II `.pkg` and `.pkg_manifest` files.
+    /// Pack our own sprites and weapon textures into Hades II `.pkg` and `.pkg_manifest` files.
     Pack {
-        /// 1080p folder of the converted Hades I packages.
-        source_packages: PathBuf,
-        /// Folder with fallback `<Part>_Color.png` textures.
-        models: PathBuf,
         /// Plugin data folder with `textures.json`; its name is the plugin GUID.
         out: PathBuf,
-        /// Optional Melinoe-style folder with `<Part>_Color.png` overrides.
-        #[arg(long)]
-        melinoe: Option<PathBuf>,
+        #[command(flatten)]
+        style: Style,
     },
     /// Build every generated file of the mod (motions SJSON, GPKs, defs, PKGs) in one command.
-    /// Uses Melinoe-style data where present and falls back to original inputs per arm.
+    /// Models and pictures come only from the two style folders; motions fall back per clip.
     ///
     /// Effects file format (`<melinoe>/effects_<arm>.json`, schema v1):
     ///   { "version": 1, "packages": [...], "replace": { "<orig>": "<target>"|null }, "clones": { "<name>": { "inherit": "<vanilla>", "clear_create": bool, "create": [...], "overrides": {...} } } }
@@ -84,18 +78,11 @@ enum Command {
         /// Folder containing fallback `ZA_<clip>.json` motions.
         #[arg(long)]
         motions: PathBuf,
-        /// Folder containing fallback `<Part>.glb` and `<Part>_Color.png` models.
-        #[arg(long)]
-        models: PathBuf,
         /// Converted Game folder of Hades I definitions.
         #[arg(long)]
         source_game: PathBuf,
-        /// 1080p folder of the converted Hades I packages.
-        #[arg(long)]
-        source_packages: PathBuf,
-        /// Optional Melinoe-style folder (`<Part>.glb`, `<Part>_Color.png`, `motions/`, `effects_<arm>.json`).
-        #[arg(long)]
-        melinoe: Option<PathBuf>,
+        #[command(flatten)]
+        style: Style,
         /// Plugin data output folder; its name is the plugin GUID.
         #[arg(long)]
         out: PathBuf,
@@ -121,6 +108,23 @@ enum Command {
     },
 }
 
+/// The folders the mod's look comes from.
+#[derive(clap::Args)]
+pub struct Style {
+    /// Melinoe-style folder (`<Part>.glb`, `<Part>_Color.png`, `motions/`, `effects_<arm>.json`).
+    #[arg(long)]
+    melinoe: PathBuf,
+    /// Replacements that go first, and `sprites/`, the only source of packed sprites.
+    #[arg(long)]
+    own: PathBuf,
+}
+
+impl Style {
+    fn file(&self, name: &str) -> Option<PathBuf> {
+        [&self.own, &self.melinoe].into_iter().map(|dir| dir.join(name)).find(|path| path.exists())
+    }
+}
+
 fn strings<'a>(granny: &'a granny::Granny, gpk: &std::path::Path) -> Result<Option<granny::File<'a>>> {
     match std::fs::read(gpk.with_extension("sdb")) {
         Ok(bytes) => Ok(Some(granny.open(bytes, None).context("string database")?)),
@@ -141,10 +145,11 @@ fn build_motion_gpk(
     let entry = source.entries.iter().find(|e| e.name == template).context("no such template")?;
     let mut entries = Vec::new();
     let temp = out.with_extension("gr2");
+    let mut written = build::Strings::new(out);
     for (name, path) in motions {
         let motion = serde_json::from_slice(&std::fs::read(path)?)?;
         let base = granny.open(entry.data.clone(), strings.as_ref())?;
-        let n = build::animation(granny, &base, &motion, &temp).with_context(|| name.clone())?;
+        let n = build::animation(granny, &base, &motion, &mut written, &temp).with_context(|| name.clone())?;
         let data = std::fs::read(&temp)?;
         if !quiet {
             println!("{name}\t{n} tracks\t{} bytes", data.len());
@@ -154,6 +159,7 @@ fn build_motion_gpk(
     if temp.exists() {
         std::fs::remove_file(&temp)?;
     }
+    written.write(granny, &out.with_extension("sdb"))?;
     gpk::write(out, &gpk::Gpk { version: source.version, entries })
 }
 
@@ -174,10 +180,11 @@ fn build_model_gpk(
     let from = template.strip_suffix("_Mesh").context("template must end in _Mesh")?;
     let mut entries = Vec::new();
     let temp = out.with_extension("gr2");
+    let mut written = build::Strings::new(out);
     for (stem, path) in glbs {
         let geometry = model::load(path)?;
         let base = granny.open(entry.data.clone(), strings.as_ref())?;
-        model::write(granny, &base, from, stem, &geometry, outline, [texture; 2], &temp)
+        model::write(granny, &base, from, stem, &geometry, outline, [texture; 2], &mut written, &temp)
             .with_context(|| stem.clone())?;
         let data = std::fs::read(&temp)?;
         if !quiet {
@@ -189,19 +196,20 @@ fn build_model_gpk(
     if temp.exists() {
         std::fs::remove_file(&temp)?;
     }
+    written.write(granny, &out.with_extension("sdb"))?;
     gpk::write(out, &gpk::Gpk { version: source.version, entries })
 }
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
     match &cli.command {
-        Command::Defs { source, animations, out, melinoe } => {
+        Command::Defs { source, animations, out, style } => {
             let guid = out.file_name().context("plugin data folder")?.to_string_lossy();
-            return defs::build(source, &cli.ship.join("../Content"), animations, melinoe.as_deref(), &guid, out);
+            return defs::build(source, &cli.ship.join("../Content"), animations, style, &guid, out);
         }
-        Command::Pack { source_packages, models, out, melinoe } => {
+        Command::Pack { out, style } => {
             let guid = out.file_name().context("plugin data folder")?.to_string_lossy();
-            return pkg::pack(source_packages, models, melinoe.as_deref(), out, &guid, None);
+            return pkg::pack(style, out, &guid, None);
         }
         _ => {}
     }
@@ -236,12 +244,12 @@ fn main() -> Result<()> {
                 .collect::<Result<_>>()?;
             build_motion_gpk(&granny, &gpk, &template, &out, &pairs, false)?;
         }
-        Command::All { clips, motions, models, source_game, source_packages, melinoe, out, arms } => {
+        Command::All { clips, motions, source_game, style, out, arms } => {
             let guid = out.file_name().context("plugin data folder")?.to_string_lossy().into_owned();
             let content = cli.ship.join("../Content");
             let gr2 = content.join("GR2/_Optimized");
             let table = anims::load_clips(&clips)?;
-            let mel_motions = melinoe.as_ref().map(|d| d.join("motions"));
+            let mel_motions = Some(style.melinoe.join("motions"));
             let motions_sjson = out.join(format!("Hell2Modding-SJSON/Animations/ZA_Motions.{guid}.sjson"));
             let n_anims = anims::write_motions_sjson(
                 &table,
@@ -273,22 +281,11 @@ fn main() -> Result<()> {
                 }
                 let mut glb_pairs = Vec::new();
                 for &(part, _) in spec.parts {
-                    let mel_glb = melinoe.as_ref().map(|d| d.join(format!("{part}.glb")));
-                    let glb = match mel_glb {
-                        Some(ref p) if p.exists() => p.clone(),
-                        _ => {
-                            fallbacks.push(format!("model({part}.glb)"));
-                            models.join(format!("{part}.glb"))
-                        }
-                    };
-                    let mel_tex = melinoe.as_ref().map(|d| d.join(format!("{part}_Color.png")));
-                    if !mel_tex.is_some_and(|p| p.exists()) {
-                        fallbacks.push(format!("texture({part}_Color.png)"));
-                    }
+                    let name = format!("{part}.glb");
+                    let glb = style.file(&name).with_context(|| format!("no own model {name}"))?;
                     glb_pairs.push((format!("ZA_Weapon{part}"), glb));
                 }
-                let mel_fx = melinoe.as_ref().map(|d| d.join(format!("effects_{}.json", spec.key.to_lowercase())));
-                if !mel_fx.is_some_and(|p| p.exists()) {
+                if style.file(&format!("effects_{}.json", spec.key.to_lowercase())).is_none() {
                     fallbacks.push("effects".into());
                 }
                 build_motion_gpk(
@@ -315,8 +312,8 @@ fn main() -> Result<()> {
                     println!("{}: {} clips, fallback: {}", spec.key, resolved.len(), fallbacks.join("; "));
                 }
             }
-            defs::build(&source_game, &content, &motions_sjson, melinoe.as_deref(), &guid, &out)?;
-            pkg::pack(&source_packages, &models, melinoe.as_deref(), &out, &guid, arms.as_deref())?;
+            defs::build(&source_game, &content, &motions_sjson, &style, &guid, &out)?;
+            pkg::pack(&style, &out, &guid, arms.as_deref())?;
         }
         Command::Dump { gpk, out, filter, fps } => {
             let strings = strings(&granny, &gpk)?;

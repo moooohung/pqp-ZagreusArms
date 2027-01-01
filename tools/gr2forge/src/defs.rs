@@ -3,6 +3,7 @@
 //! Every arm keeps the Hades II weapon slots, so boons and hammers still apply. A source weapon
 //! without a slot becomes an extra weapon named `ZA_<source>`.
 
+use crate::Style;
 use crate::sjson::{Value, parse};
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
@@ -84,6 +85,17 @@ struct Arm {
     extra: &'static [&'static str],
 }
 
+/// Parent, scale and offsets that put the big weapon where the host's own stands in the aspect list.
+fn upgrade_screen(key: &str) -> Option<(&'static str, f32, f32, f32)> {
+    match key {
+        "Spear" => Some(("WeaponStaffFloatingIdleVertical", 0.5, 0.0, 147.0)),
+        "Bow" => Some(("WeaponTorchFloatingIdleVertical", 0.85, 0.0, 234.0)),
+        "Fist" => Some(("WeaponSuitFloatingIdleVertical", 2.6, 0.0, 120.0)),
+        "Gun" => Some(("WeaponLobFloatingIdleVertical", 0.62, -15.0, 130.0)),
+        _ => None,
+    }
+}
+
 const ARMS: &[Arm] = &[
     Arm {
         key: "Sword",
@@ -152,12 +164,20 @@ const PROPERTIES: &[&str] = &[
     "FireGraphic", "FireOnRelease", "ForceReleaseOnFire", "ForceReleaseOnSwap", "FullyAutomatic", "IgnoreForceCooldown",
     "IgnoreOwnerAttackDisabled", "IgnoreTriggerLockDuringCooldown", "LockTrigger", "LockTriggerForCharge",
     "LockTriggerForMinCharge", "LockTriggerTransferFromOnSwap", "ManualAiming", "ManualAimingInitialOffset",
-    "MinChargeStartFx", "MinChargeTime", "MinChargeToFire", "NumProjectiles", "PriorityFireRequest", "Projectile",
+    "MinChargeStartFx", "MinChargeTime", "MinChargeToFire", "NumProjectiles", "PerfectChargeDamageMultiplier",
+    "PerfectChargeRangeMultiplier", "PerfectChargeSpeedMultiplier", "PerfectChargeVelocityMultiplier",
+    "PerfectChargeWindowDuration", "PriorityFireRequest", "Projectile",
     "ProjectileAngleOffset",
     "ProjectileAngleStartOffset", "ProjectileInterval", "ProjectileIntervalStart", "ProjectileOffsetStart",
     "ProjectileSpacing", "ReloadTime", "RemoveControlOnCharge", "RemoveControlOnFire", "RootOwnerWhileFiring",
-    "SelfVelocity", "SelfVelocityCap", "SetCompleteAngleOnCharge", "SetCompleteAngleOnFire", "SetTargetAngleOnRequest",
+    "Scatter", "ScatterCap", "ScatterSubside", "SelfVelocity", "SelfVelocityCap", "SetCompleteAngleOnCharge", "SetCompleteAngleOnFire", "SetTargetAngleOnRequest",
     "ShowFreeAimLine", "Spread", "SwapOnFire", "TargetReticleAnimation", "Type", "UseTargetAngle", "WeaponRange",
+];
+
+/// Angle-valued properties: definition files give degrees, a property change takes radians.
+const ANGLES: &[&str] = &[
+    "AutoLockArcDistance", "ProjectileAngleOffset", "ProjectileAngleStartOffset", "Scatter", "ScatterCap",
+    "ScatterSubside", "Spread",
 ];
 
 /// What a slot must lose when the source weapon has no such value.
@@ -180,6 +200,18 @@ const CLEARED: &[(&str, &str)] = &[
     ("SelfVelocity", "0"),
     ("SwapOnFire", "\"null\""),
     ("MinChargeStartFx", "\"null\""),
+    // A Hades I weapon without a type is a GUN.
+    ("Type", "\"GUN\""),
+];
+
+/// The vanilla Argent Skull special is a BLINK and stays one whatever `Type` says: these are
+/// the values its Hel aspect uses to fire without moving her.
+const STANDING_BLINK: &[(&str, &str)] = &[
+    ("WeaponRange", "1"),
+    ("BlinkMaxRange", "1"),
+    ("BlinkDetonateOnInterval", "0"),
+    ("BlinkDetonateAtOrigin", "true"),
+    ("UnblockedBlinkFx", "\"null\""),
 ];
 
 /// Vanilla movement and the source clips that replace it, best first.
@@ -459,7 +491,7 @@ pub fn build(
     source: &Path,
     content: &Path,
     animations: &Path,
-    melinoe: Option<&Path>,
+    style: &Style,
     guid: &str,
     out: &Path,
 ) -> Result<()> {
@@ -505,9 +537,8 @@ pub fn build(
         }
         c.arm = arm.key;
         c.seen.clear();
-        c.effects = melinoe
-            .map(|dir| dir.join(format!("effects_{}.json", arm.key.to_lowercase())))
-            .filter(|p| p.exists())
+        c.effects = style
+            .file(&format!("effects_{}.json", arm.key.to_lowercase()))
             .map(|p| load_effects(&p))
             .transpose()?;
         if let Some(ef) = &c.effects {
@@ -571,8 +602,25 @@ pub fn build(
                     _ => {}
                 }
             }
+            // Hades II quick attacks use at least 0.04s so the unit turns to the cursor before firing.
+            if let Some(Value::Bare(ct)) = props.get("ChargeTime") {
+                if ct.parse::<f64>().is_ok_and(|s| s == 0.0) {
+                    props.insert("ChargeTime", Value::Bare("0.04".into()));
+                }
+            }
             if slot == "WeaponStaffBall" {
                 props.extend(SPEAR_THROW.iter().map(|&(k, v)| (k, Value::Text(v.into()))));
+            }
+            if slot == "WeaponLobSpecial" {
+                for &(k, v) in STANDING_BLINK {
+                    props.insert(k, parse(&format!("{{ V = {v} }}"))?.get("V").context("value")?.clone());
+                }
+            }
+            for k in ANGLES {
+                if let Some(Value::Bare(v)) = props.get_mut(k) {
+                    let deg: f64 = v.parse().with_context(|| format!("{slot}.{k} angle {v:?}"))?;
+                    *v = format!("{}", deg.to_radians());
+                }
             }
             let effects = c.effects(w);
             let on: Vec<_> = effects.iter().filter_map(|e| Some(e.name()?.to_owned())).collect();
@@ -641,7 +689,18 @@ pub fn build(
                     }
                     if k == "SpawnOnDeath" && v.text() == Some("SpearReturnPoint") {
                         entry.push((k.clone(), Value::Text("ZA_SpearReturnPoint".into())));
-                    } else if let Some(v) = c.property(k, v) {
+                    } else if let Some(mut v) = c.property(k, v) {
+                        // The source's height leaves the arrow at Melinoë's hip; 120 is her bow.
+                        if k == "Thing"
+                            && ["ZC_BowWeapon", "ZC_BowWeaponDash", "ZC_BowSplitShot"].contains(&name.as_str())
+                            && let Value::Table(thing) = &mut v
+                        {
+                            for (key, value) in thing {
+                                if key == "OffsetZ" {
+                                    *value = Value::Bare("120".into());
+                                }
+                            }
+                        }
                         entry.push((k.clone(), v));
                     }
                 }
@@ -694,6 +753,12 @@ pub fn build(
             arm.key,
             arm.key.to_lowercase()
         ))?);
+        if let Some((parent, scale, offset_x, offset_z)) = upgrade_screen(arm.key) {
+            animation_rows.push(parse(&format!(
+                "{{ Name = \"ZA_{}UpgradeScreen\" InheritFrom = \"{parent}\" Scale = {scale} OffsetX = {offset_x} OffsetZ = {offset_z} }}",
+                arm.key
+            ))?);
+        }
         println!("{}: {} definitions, {} textures", arm.key, c.seen.len(), files.len());
         textures.insert(arm.key.to_owned(), files.into_iter().collect());
     }
