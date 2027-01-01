@@ -5,7 +5,7 @@
       Id = "ZagreusSwordAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "스티기우스 양상"
-      Description = "{$Keywords.Attack}으로 3연속 베고, {$Keywords.Special}로 주위를 내려칩니다. {$Keywords.AttackEX}은 관통 검기를 날리고, {$Keywords.SpecialEX}은 감속 지대를 남깁니다."
+      Description = "{$Keywords.AttackEX}은 관통 검기를 날리고, {$Keywords.SpecialEX}은 감속 지대를 남깁니다."
     }
     {
       Id = "ZagreusSwordAspect_Shop"
@@ -25,7 +25,7 @@
       Id = "ZagreusSpearAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "바라타 양상"
-      Description = "{$Keywords.Attack}으로 찌르거나 회전하고, {$Keywords.Special}로 창을 던져 회수합니다. {$Keywords.AttackEX}은 회전 칼날을 날리고, {$Keywords.SpecialEX}은 꽂힌 자리에서 계속 벱니다."
+      Description = "{$Keywords.AttackEX}은 회전 칼날을 날리고, {$Keywords.SpecialEX}은 꽂힌 자리에서 계속 벱니다."
     }
     {
       Id = "ZagreusSpearAspect_Shop"
@@ -45,7 +45,7 @@
       Id = "ZagreusShieldAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "아이기스 양상"
-      Description = "{$Keywords.Attack}으로 치거나 막고 돌진하며, {$Keywords.Special}로 튕기는 방패를 던집니다. {$Keywords.AttackEX}은 충격파로 마무리하고, {$Keywords.SpecialEX}은 환영 방패 둘을 함께 날립니다."
+      Description = "{$Keywords.AttackEX}은 충격파로 끝나고, {$Keywords.SpecialEX}은 환영 방패 둘을 함께 날립니다."
     }
     {
       Id = "ZagreusShieldAspect_Shop"
@@ -65,7 +65,7 @@
       Id = "ZagreusBowAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "코로나흐트 양상"
-      Description = "{$Keywords.Attack}으로 시위를 당겨 쏘고, {$Keywords.Special}로 부채꼴 화살을 날립니다. {$Keywords.AttackEX}은 관통 후 돌아오고, {$Keywords.SpecialEX}은 표식이 남은 적을 쫓아갑니다."
+      Description = "{$Keywords.AttackEX}은 관통 후 돌아오고, {$Keywords.SpecialEX}은 표식이 남은 적을 추적합니다."
     }
     {
       Id = "ZagreusBowAspect_Shop"
@@ -85,7 +85,7 @@
       Id = "ZagreusFistAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "말폰 양상"
-      Description = "{$Keywords.Attack}으로 5연타를 가하고, {$Keywords.Special}로 어퍼컷을 날립니다. {$Keywords.AttackEX}은 연타 끝에 강타를 꽂고, {$Keywords.SpecialEX}은 적을 끌어당긴 뒤 올려칩니다."
+      Description = "{$Keywords.AttackEX}은 연타 뒤 강타를 꽂고, {$Keywords.SpecialEX}은 적을 끌어당겨 올려칩니다."
     }
     {
       Id = "ZagreusFistAspect_Shop"
@@ -105,7 +105,7 @@
       Id = "ZagreusGunAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "엑사그리프 양상"
-      Description = "{$Keywords.Attack}으로 탄환을 연사하고, {$Keywords.Special}로 유탄을 쏩니다. {$Keywords.AttackEX}은 마지막 탄 뒤 관통탄을 쏘고, {$Keywords.SpecialEX}은 공중에 떠서 주위를 태운 뒤 터집니다."
+      Description = "{$Keywords.AttackEX}은 관통탄을 쏘고, {$Keywords.SpecialEX} 유탄은 떠서 주위를 태우다 터집니다."
     }
     {
       Id = "ZagreusGunAspect_Shop"

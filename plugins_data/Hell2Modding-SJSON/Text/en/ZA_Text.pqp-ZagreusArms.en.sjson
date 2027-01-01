@@ -5,7 +5,7 @@
       Id = "ZagreusSwordAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Stygius"
-      Description = "Slash with {$Keywords.Attack} and smash with {$Keywords.Special}. {$Keywords.AttackEX} sends a piercing wave; {$Keywords.SpecialEX} leaves slowing ground."
+      Description = "{$Keywords.AttackEX} sends a piercing wave; {$Keywords.SpecialEX} leaves ground that slows foes."
     }
     {
       Id = "ZagreusSwordAspect_Shop"
@@ -25,7 +25,7 @@
       Id = "ZagreusSpearAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Varatha"
-      Description = "Thrust or spin with {$Keywords.Attack}, and throw {$Keywords.Special}. {$Keywords.AttackEX} sends a traveling blade; {$Keywords.SpecialEX} keeps cutting where it lands."
+      Description = "{$Keywords.AttackEX} sends a spinning blade; {$Keywords.SpecialEX} keeps cutting where it lands."
     }
     {
       Id = "ZagreusSpearAspect_Shop"
@@ -45,7 +45,7 @@
       Id = "ZagreusShieldAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Aegis"
-      Description = "Bash or Bull Rush with {$Keywords.Attack}, and throw {$Keywords.Special}. {$Keywords.AttackEX} ends in a shock wave; {$Keywords.SpecialEX} sends two phantom shields."
+      Description = "{$Keywords.AttackEX} ends in a shock wave; {$Keywords.SpecialEX} throws two phantom shields along."
     }
     {
       Id = "ZagreusShieldAspect_Shop"
@@ -65,7 +65,7 @@
       Id = "ZagreusBowAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Coronacht"
-      Description = "Draw shots with {$Keywords.Attack}, and fire a fan with {$Keywords.Special}. {$Keywords.AttackEX} pierces and returns; {$Keywords.SpecialEX} homes on your marked foe."
+      Description = "{$Keywords.AttackEX} pierces and returns; {$Keywords.SpecialEX} homes on your marked foe."
     }
     {
       Id = "ZagreusBowAspect_Shop"
@@ -85,7 +85,7 @@
       Id = "ZagreusFistAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Malphon"
-      Description = "Punch rapidly with {$Keywords.Attack}, and uppercut with {$Keywords.Special}. {$Keywords.AttackEX} ends with a heavy blow; {$Keywords.SpecialEX} pulls foes in first."
+      Description = "{$Keywords.AttackEX} ends with a heavy blow; {$Keywords.SpecialEX} pulls foes in, then uppercuts."
     }
     {
       Id = "ZagreusFistAspect_Shop"
@@ -105,7 +105,7 @@
       Id = "ZagreusGunAspect"
       InheritFrom = "BaseBoonMultiline"
       DisplayName = "Aspect of Exagryph"
-      Description = "Rapid-fire {$Keywords.Attack} and lob {$Keywords.Special}. {$Keywords.AttackEX} fires a piercing shot after the last round; {$Keywords.SpecialEX} hovers and burns."
+      Description = "{$Keywords.AttackEX} adds a piercing final shot; {$Keywords.SpecialEX} hovers, burns, then bursts."
     }
     {
       Id = "ZagreusGunAspect_Shop"
