@@ -2,7 +2,7 @@
   "name": "ZagreusArms",
   "version_number": "2.0.0",
   "website_url": "https://github.com/moooohung/pqp-ZagreusArms",
-  "description": "Melinoë wields all six Infernal Arms of Hades I as weapon aspects in Hades II, with custom 3D models, motions, effects, and altar icons.",
+  "description": "Melinoë wields all six Infernal Arms of Hades I as weapon aspects in Hades II, with custom 3D models, motions, effects, altar icons, Omega moves, 61 Daedalus Hammers from Hades I, and boon-coloured effects.",
   "dependencies": [
     "Hell2Modding-Hell2Modding-1.0.125",
     "LuaENVY-ENVY-1.2.1",
