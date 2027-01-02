@@ -10,7 +10,7 @@
     {
       Id = "ZagreusSwordAspect_Shop"
       InheritFrom = "ZagreusSwordAspect"
-      DisplayName = "저승의 검, 스티기우스"
+      DisplayName = "지하세계의 칼날, 스티기우스"
     }
     {
       Id = "ZagreusSwordAspect_Upgrade"
@@ -50,7 +50,7 @@
     {
       Id = "ZagreusShieldAspect_Shop"
       InheritFrom = "ZagreusShieldAspect"
-      DisplayName = "혼돈의 방패, 아이기스"
+      DisplayName = "카오스의 방패, 아이기스"
     }
     {
       Id = "ZagreusShieldAspect_Upgrade"
@@ -59,7 +59,7 @@
     }
     {
       Id = "ZagreusShieldAspect_FlavorText"
-      DisplayName = "지상으로 오르던 길의 모든 타격을 막아 낸 혼돈의 방패입니다."
+      DisplayName = "지상으로 오르던 길의 모든 타격을 막아 낸 카오스의 방패입니다."
     }
     {
       Id = "ZagreusBowAspect"
@@ -70,7 +70,7 @@
     {
       Id = "ZagreusBowAspect_Shop"
       InheritFrom = "ZagreusBowAspect"
-      DisplayName = "심장을 노리는 활, 코로나흐트"
+      DisplayName = "심장을 노리는 활, 코로나크트"
     }
     {
       Id = "ZagreusBowAspect_Upgrade"
@@ -110,7 +110,7 @@
     {
       Id = "ZagreusGunAspect_Shop"
       InheritFrom = "ZagreusGunAspect"
-      DisplayName = "강철의 포, 엑사그리프"
+      DisplayName = "금강석 레일, 엑사그리프"
     }
     {
       Id = "ZagreusGunAspect_Upgrade"

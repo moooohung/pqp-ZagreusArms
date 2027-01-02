@@ -70,6 +70,19 @@ Each arm has its own Daedalus Hammer upgrades taken from Hades I and offered in 
 
 Attack and Special boons from Zeus, Poseidon, Demeter, Apollo, Aphrodite, Hephaestus, Hestia, Ares, and Hera recolour the arms' effects in each god's own look.
 
+## Planned
+
+This release includes one aspect per arm, the Aspect of Zagreus. The other 18 aspects from *Hades* are planned for later updates, three per arm, with no set release date. The twelve regular aspects are planned first, followed by the six hidden aspects, which require new models and motions.
+
+| Arm | Regular | Hidden |
+| --- | --- | --- |
+| **Stygius** | Aspect of Nemesis, Aspect of Poseidon | Aspect of Arthur |
+| **Varatha** | Aspect of Achilles, Aspect of Hades | Aspect of Guan Yu |
+| **Aegis** | Aspect of Chaos, Aspect of Zeus | Aspect of Beowulf |
+| **Coronacht** | Aspect of Chiron, Aspect of Hera | Aspect of Rama |
+| **Malphon** | Aspect of Talos, Aspect of Demeter | Aspect of Gilgamesh |
+| **Exagryph** | Aspect of Eris, Aspect of Hestia | Aspect of Lucifer |
+
 ## Known Limits
 
 - Coronacht's bowstring does not bend.
