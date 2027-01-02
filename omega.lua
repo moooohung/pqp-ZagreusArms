@@ -4,7 +4,7 @@ local M={}
 
 -- A Special is thrown on release, as hers are, so that holding it can mean something.
 M.HOLD={FireOnRelease=true,FullyAutomatic=true,LockTriggerForCharge=false,LockTriggerForMinCharge=true,MinChargeToFire=1,
-    AllowExternalForceRelease=false,AllowExternalForceReleaseIfAnyCharged=false}
+    CancelChargeOnRelease=false,AllowExternalForceRelease=false,AllowExternalForceReleaseIfAnyCharged=false}
 -- A dash out of a full charge drops it; the engine would fire it instead.
 M.STAGE={AllowExternalForceRelease=false,AllowExternalForceReleaseIfAnyCharged=false}
 
@@ -229,6 +229,7 @@ local moves={}
 -- The weapon events of the game: what fires names its projectile unless it fires none itself.
 function game.ZA_OmegaFired(_,weapon,_,shot)
     local move=moves[weapon.Name]
+    game.FrameState[weapon.Name.."ZA_Fired"]=true
     local name=move.props.Projectile
     local reached=shot.ProjectileName==name
         or not shot.ProjectileName and (game.MapState.WeaponCharge[weapon.Name] or 0)>=#weapon.ChargeWeaponStages
@@ -315,7 +316,7 @@ local function enders(aspect,move)
         function game.ZA_FistClosed(_,weapon)
             -- The heavy combo ends with its third blow.
             local last=game.HeroHasTrait("ZA_FistHeavyAttackTrait") and "WeaponSuitDouble" or "ZA_FistWeapon5"
-            if weapon.Name==last then ender(move) end
+            if weapon.Name==last then later(0.02,function() ender(move) end) end
         end
         game.WeaponData.ZA_FistWeapon5.OnFiredFunctionNames={"ZA_FistClosed"}
         aspect.WeaponDataOverride.WeaponSuitDouble.OnFiredFunctionNames={"ZA_FistClosed"}
@@ -454,24 +455,64 @@ function M.register(arms,mod)
     if game.WeaponData.WeaponBlink then
         game.WeaponData.WeaponBlink.OnFiredFunctionNames=game.WeaponData.WeaponBlink.OnFiredFunctionNames or {}
         add(game.WeaponData.WeaponBlink.OnFiredFunctionNames,"ZA_OmegaDashCancel")
-        local dashCanceled,rushed={},{}
+        local dashCanceled,rushed,savedRelease={},{},{}
+        local function restoreRelease(me,name)
+            local prev=savedRelease[name]
+            savedRelease[name]=nil
+            game.SetWeaponProperty({WeaponName=name,DestinationId=me,Property="RequireControlRelease",Value=prev and true or false,DataValue=false})
+        end
+        local function ctrlOf(me,name,move)
+            local ctrl=game.GetWeaponDataValue({Id=me,WeaponName=name,Property="Control"})
+            if ctrl and ctrl~="" then return ctrl end
+            return (move and (move.hold or name=="WeaponDaggerThrow" or name=="WeaponStaffBall" or name=="WeaponSuitRanged" or name:find("Special"))) and "Attack3" or "Attack2"
+        end
+        local function releaseWhenUp(me,name,move)
+            local ctrl=ctrlOf(me,name,move)
+            if not game.IsControlDown({Name=ctrl}) then
+                restoreRelease(me,name)
+                return
+            end
+            game.SetWeaponProperty({WeaponName=name,DestinationId=me,Property="RequireControlRelease",Value=true,DataValue=false})
+            game.thread(function()
+                -- Kept over a room change: leaving while held must still give the weapon its value back.
+                while savedRelease[name]~=nil and game.IsControlDown({Name=ctrl}) do game.wait(0.02,"ZA_Release",true) end
+                if savedRelease[name]~=nil then restoreRelease(me,name) end
+            end)
+        end
         -- The engine drops a charge on the dash press, before WeaponBlink fires, and charges anew while the button stays down.
         local charged={}
         for name in pairs(moves) do charged[#charged+1]=name end
         game.OnWeaponChargeCanceled{table.concat(charged," "),function(args)
-            if not args.PostFire then rushed[args.name]=game.IsControlDown({Name="Rush"}) end
+            if args.PostFire then return end
+            rushed[args.name]=game.IsControlDown({Name="Rush"})
+            -- The bow is reported canceled, not as after firing, in the very frame it fired; that would keep its magick.
+            if game.FrameState[args.name.."ZA_Fired"] then game.FrameState[args.name.."PostFireFail"]=nil end
         end}
         game.OnWeaponCharging{table.concat(charged," "),function(args) rushed[args.name]=nil end}
+        -- A forced release lets a held Special charge again within the dash, and that would fire it. A short cooldown,
+        -- renewed until the dash is over and the button up, holds it off; a long one cannot be ended.
+        local function coolUntilReleased(me,name)
+            game.thread(function()
+                repeat
+                    game.RunWeaponMethod({Id=me,Weapon=name,Method="forceCooldown",Parameters={0.2}})
+                    game.wait(0.1,"ZA_Release",true)
+                until savedRelease[name]==nil
+            end)
+        end
         function game.ZA_OmegaDashCancel()
             local me=hero()
             for name,move in pairs(moves) do
                 if game.HeroHasTrait(move.aspect) and (rushed[name] or game.GetWeaponChargeFraction({Name=name})>0) then
                     rushed[name]=nil
                     dashCanceled[name]=true
+                    if savedRelease[name]==nil then
+                        savedRelease[name]=game.GetWeaponProperty({WeaponName=name,Id=me,Property="RequireControlRelease",DataValue=false}) or false
+                    end
                     game.FrameState[name.."PostFireFail"]=true
                     game.RunWeaponMethod({Id=me,Weapon=name,Method="cancelCharge"})
                     game.RunWeaponMethod({Id=me,Weapon=name,Method="ForceControlRelease"})
                     game.SetWeaponProperty({WeaponName=name,DestinationId=me,Property="RequireControlRelease",Value=true,DataValue=false})
+                    if move.hold then coolUntilReleased(me,name) end
                 end
             end
         end
@@ -482,9 +523,7 @@ function M.register(arms,mod)
                 dashCanceled={}
                 -- Vanilla OnBlinkFinished clears RequireControlRelease for BlinkControlReleaseWeapons in the same event.
                 later(0.01,function()
-                    for name in pairs(canceled) do
-                        game.SetWeaponProperty({WeaponName=name,DestinationId=me,Property="RequireControlRelease",Value=true,DataValue=false})
-                    end
+                    for name in pairs(canceled) do releaseWhenUp(me,name,moves[name]) end
                 end)
             end
         end}
