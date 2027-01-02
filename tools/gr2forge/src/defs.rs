@@ -637,6 +637,9 @@ pub fn build(
                 for &(k, v) in STANDING_BLINK {
                     props.insert(k, parse(&format!("{{ V = {v} }}"))?.get("V").context("value")?.clone());
                 }
+                // At 0 even the charge a dash has just emptied still throws, and throws the Omega for free.
+                props.insert("MinChargeToFire", Value::Bare("1".into()));
+                props.insert("LockTriggerForMinCharge", Value::Bare("true".into()));
             }
             for k in ANGLES {
                 if let Some(Value::Bare(v)) = props.get_mut(k) {
