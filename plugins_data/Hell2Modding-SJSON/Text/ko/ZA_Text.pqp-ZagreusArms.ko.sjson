@@ -4,7 +4,7 @@
     {
       Id = "ZagreusSwordAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "스티기우스 양상"
+      DisplayName = "자그레우스 양상"
       Description = "{$Keywords.AttackEX}은 관통 검기를 날리고, {$Keywords.SpecialEX}은 감속 지대를 남깁니다."
     }
     {
@@ -15,7 +15,7 @@
     {
       Id = "ZagreusSwordAspect_Upgrade"
       InheritFrom = "ZagreusSwordAspect"
-      DisplayName = "스티기우스 양상 {$TooltipData.AspectRarityText}"
+      DisplayName = "자그레우스 양상 {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusSwordAspect_FlavorText"
@@ -24,7 +24,7 @@
     {
       Id = "ZagreusSpearAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "바라타 양상"
+      DisplayName = "자그레우스 양상"
       Description = "{$Keywords.AttackEX}은 회전 칼날을 날리고, {$Keywords.SpecialEX}은 꽂힌 자리에서 계속 벱니다."
     }
     {
@@ -35,7 +35,7 @@
     {
       Id = "ZagreusSpearAspect_Upgrade"
       InheritFrom = "ZagreusSpearAspect"
-      DisplayName = "바라타 양상 {$TooltipData.AspectRarityText}"
+      DisplayName = "자그레우스 양상 {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusSpearAspect_FlavorText"
@@ -44,7 +44,7 @@
     {
       Id = "ZagreusShieldAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "아이기스 양상"
+      DisplayName = "자그레우스 양상"
       Description = "{$Keywords.AttackEX}은 충격파로 끝나고, {$Keywords.SpecialEX}은 환영 방패 둘을 함께 날립니다."
     }
     {
@@ -55,7 +55,7 @@
     {
       Id = "ZagreusShieldAspect_Upgrade"
       InheritFrom = "ZagreusShieldAspect"
-      DisplayName = "아이기스 양상 {$TooltipData.AspectRarityText}"
+      DisplayName = "자그레우스 양상 {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusShieldAspect_FlavorText"
@@ -64,7 +64,7 @@
     {
       Id = "ZagreusBowAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "코로나흐트 양상"
+      DisplayName = "자그레우스 양상"
       Description = "{$Keywords.AttackEX}은 관통 후 돌아오고, {$Keywords.SpecialEX}은 표식이 남은 적을 추적합니다."
     }
     {
@@ -75,7 +75,7 @@
     {
       Id = "ZagreusBowAspect_Upgrade"
       InheritFrom = "ZagreusBowAspect"
-      DisplayName = "코로나흐트 양상 {$TooltipData.AspectRarityText}"
+      DisplayName = "자그레우스 양상 {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusBowAspect_FlavorText"
@@ -84,7 +84,7 @@
     {
       Id = "ZagreusFistAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "말폰 양상"
+      DisplayName = "자그레우스 양상"
       Description = "{$Keywords.AttackEX}은 연타 뒤 강타를 꽂고, {$Keywords.SpecialEX}은 적을 끌어당겨 올려칩니다."
     }
     {
@@ -95,7 +95,7 @@
     {
       Id = "ZagreusFistAspect_Upgrade"
       InheritFrom = "ZagreusFistAspect"
-      DisplayName = "말폰 양상 {$TooltipData.AspectRarityText}"
+      DisplayName = "자그레우스 양상 {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusFistAspect_FlavorText"
@@ -104,7 +104,7 @@
     {
       Id = "ZagreusGunAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "엑사그리프 양상"
+      DisplayName = "자그레우스 양상"
       Description = "{$Keywords.AttackEX}은 관통탄을 쏘고, {$Keywords.SpecialEX} 유탄은 떠서 주위를 태우다 터집니다."
     }
     {
@@ -115,7 +115,7 @@
     {
       Id = "ZagreusGunAspect_Upgrade"
       InheritFrom = "ZagreusGunAspect"
-      DisplayName = "엑사그리프 양상 {$TooltipData.AspectRarityText}"
+      DisplayName = "자그레우스 양상 {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusGunAspect_FlavorText"

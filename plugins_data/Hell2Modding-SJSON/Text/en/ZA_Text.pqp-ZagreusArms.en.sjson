@@ -4,7 +4,7 @@
     {
       Id = "ZagreusSwordAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Aspect of Stygius"
+      DisplayName = "Aspect of Zagreus"
       Description = "{$Keywords.AttackEX} sends a piercing wave; {$Keywords.SpecialEX} leaves ground that slows foes."
     }
     {
@@ -15,7 +15,7 @@
     {
       Id = "ZagreusSwordAspect_Upgrade"
       InheritFrom = "ZagreusSwordAspect"
-      DisplayName = "Aspect of Stygius {$TooltipData.AspectRarityText}"
+      DisplayName = "Aspect of Zagreus {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusSwordAspect_FlavorText"
@@ -24,7 +24,7 @@
     {
       Id = "ZagreusSpearAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Aspect of Varatha"
+      DisplayName = "Aspect of Zagreus"
       Description = "{$Keywords.AttackEX} sends a spinning blade; {$Keywords.SpecialEX} keeps cutting where it lands."
     }
     {
@@ -35,7 +35,7 @@
     {
       Id = "ZagreusSpearAspect_Upgrade"
       InheritFrom = "ZagreusSpearAspect"
-      DisplayName = "Aspect of Varatha {$TooltipData.AspectRarityText}"
+      DisplayName = "Aspect of Zagreus {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusSpearAspect_FlavorText"
@@ -44,7 +44,7 @@
     {
       Id = "ZagreusShieldAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Aspect of Aegis"
+      DisplayName = "Aspect of Zagreus"
       Description = "{$Keywords.AttackEX} ends in a shock wave; {$Keywords.SpecialEX} throws two phantom shields along."
     }
     {
@@ -55,7 +55,7 @@
     {
       Id = "ZagreusShieldAspect_Upgrade"
       InheritFrom = "ZagreusShieldAspect"
-      DisplayName = "Aspect of Aegis {$TooltipData.AspectRarityText}"
+      DisplayName = "Aspect of Zagreus {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusShieldAspect_FlavorText"
@@ -64,7 +64,7 @@
     {
       Id = "ZagreusBowAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Aspect of Coronacht"
+      DisplayName = "Aspect of Zagreus"
       Description = "{$Keywords.AttackEX} pierces and returns; {$Keywords.SpecialEX} homes on your marked foe."
     }
     {
@@ -75,7 +75,7 @@
     {
       Id = "ZagreusBowAspect_Upgrade"
       InheritFrom = "ZagreusBowAspect"
-      DisplayName = "Aspect of Coronacht {$TooltipData.AspectRarityText}"
+      DisplayName = "Aspect of Zagreus {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusBowAspect_FlavorText"
@@ -84,7 +84,7 @@
     {
       Id = "ZagreusFistAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Aspect of Malphon"
+      DisplayName = "Aspect of Zagreus"
       Description = "{$Keywords.AttackEX} ends with a heavy blow; {$Keywords.SpecialEX} pulls foes in, then uppercuts."
     }
     {
@@ -95,7 +95,7 @@
     {
       Id = "ZagreusFistAspect_Upgrade"
       InheritFrom = "ZagreusFistAspect"
-      DisplayName = "Aspect of Malphon {$TooltipData.AspectRarityText}"
+      DisplayName = "Aspect of Zagreus {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusFistAspect_FlavorText"
@@ -104,7 +104,7 @@
     {
       Id = "ZagreusGunAspect"
       InheritFrom = "BaseBoonMultiline"
-      DisplayName = "Aspect of Exagryph"
+      DisplayName = "Aspect of Zagreus"
       Description = "{$Keywords.AttackEX} adds a piercing final shot; {$Keywords.SpecialEX} hovers, burns, then bursts."
     }
     {
@@ -115,7 +115,7 @@
     {
       Id = "ZagreusGunAspect_Upgrade"
       InheritFrom = "ZagreusGunAspect"
-      DisplayName = "Aspect of Exagryph {$TooltipData.AspectRarityText}"
+      DisplayName = "Aspect of Zagreus {$TooltipData.AspectRarityText}"
     }
     {
       Id = "ZagreusGunAspect_FlavorText"
